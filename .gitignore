@@ -1,0 +1,23 @@
+﻿# Временные файлы LaTeX / latexmk / biber
+*.aux
+*.log
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.blg
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.out
+*.pdf
+# Списки рисунков/таблиц и прочие вспомогательные файлы сборки
+*.lof
+*.lot
+*.ilg
+*.nlo
+*.nls
+*.nav
+*.snm
+*.vrb
