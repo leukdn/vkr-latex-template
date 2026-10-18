@@ -1,0 +1,71 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% МАКРОСЫ КОМПЛЕКТА ДОКУМЕНТОВ (системный файл, студент не трогает)     %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Доступ к справочнику документов (см. common/doctypes.tex) %%%
+% \DocInfo{tz}{name} --- «Техническое задание»; поля: abbr, name, caps,
+% suffix, sa, inpz, inrd, lu, dir.
+% \csuse{имя} --- команда etoolbox: подставляет макрос с именем «имя»
+\newcommand{\DocInfo}[2]{\csuse{doc@#1@#2}}
+
+% Код документа: общий код работы + суффикс документа (МД–09.04.04–10.19-04–19-91)
+\newcommand{\DocCode}[1]{\workCode-\DocInfo{#1}{suffix}}
+
+% Приказ одной строкой: № 346-ст от 11 марта 2020 года
+\newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
+
+%%% Какой документ собирается %%%
+% \DocRoot --- главный документ сборки: pz, tz, tp, rd, ro, rsp (для full.tex --- pz).
+% \CurrentDoc --- документ, текст которого обрабатывается сейчас (меняется при
+% вложении). \ifdocembedded --- истина, если текущий документ вложен в другой
+% и оформляется как приложение.
+\newif\ifdocembedded
+\newcommand{\DocRoot}{pz}
+\newcommand{\CurrentDoc}{pz}
+\newcommand{\DocSetRoot}[1]{%
+  \csdef{doc@isroot@#1}{}% отметка «этот документ --- главный» (для \DocLetter)
+  \renewcommand{\DocRoot}{#1}%
+  \renewcommand{\CurrentDoc}{#1}%
+  \docembeddedfalse
+}
+
+%%% Буква приложения для документа #1 с учётом того, что собирается %%%
+% Отдельная сборка (документ = главный) --- поле sa;
+% иначе поле in<главный документ> (inpz или inrd); если такого поля у документа
+% нет --- inpz. Пустое inrd в справочнике уже заменено на inpz.
+% \ifcsname имя\endcsname --- «существует ли команда с таким именем»; такая
+% проверка раскрываемая, поэтому \DocLetter можно использовать в \typeout и т.п.
+\newcommand{\DocLetter}[1]{%
+  \ifcsname doc@isroot@#1\endcsname
+    \DocInfo{#1}{sa}%
+  \else
+    \ifcsname doc@#1@in\DocRoot\endcsname
+      \csname doc@#1@in\DocRoot\endcsname
+    \else
+      \DocInfo{#1}{inpz}%
+    \fi
+  \fi
+}
+
+%%% Заголовки текста документа, не зависящие от вложения %%%
+% В тексте документов (TZ/, TP/, ...) пишите \dchapter, \dsection, \dsubsection
+% вместо \chapter, \section, \subsection. Отдельно собранный документ получает
+% обычные главы (1, 1.1, ...), а вложенный в другой как приложение --- на уровень
+% ниже: разделы приложения Б.1, подразделы Б.1.1.
+% \expandafter\section: выбирается команда, а следом идут её обычные * и {аргумент}.
+\newcommand{\dchapter}{\ifdocembedded\expandafter\section\else\expandafter\chapter\fi}
+\newcommand{\dsection}{\ifdocembedded\expandafter\subsection\else\expandafter\section\fi}
+\newcommand{\dsubsection}{\ifdocembedded\expandafter\subsubsection\else\expandafter\subsection\fi}
+\newcommand{\dsubsubsection}{\ifdocembedded\expandafter\paragraph\else\expandafter\subsubsection\fi}
+
+%%% Начало документа: переименования и справка в лог сборки %%%
+% Вызывается сразу после \begin{document}.
+\newcommand{\DocInit}{%
+  % Переименования типовых разделов
+  % https://tex.stackexchange.com/a/156050
+  \gappto\captionsrussian{\input{common/renames}} % for polyglossia and babel
+  \input{common/renames}
+  \gappto\captionsrussian{\input{common/renames-doc}} % for polyglossia and babel
+  \input{common/renames-doc}
+  \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} tp=\DocLetter{tp} rd=\DocLetter{rd} ro=\DocLetter{ro} rsp=\DocLetter{rsp}}%
+}

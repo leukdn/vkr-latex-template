@@ -22,3 +22,6 @@
 *.nav
 *.snm
 *.vrb
+
+# Локальные настройки Claude Code
+/.claude/

@@ -1,118 +1,61 @@
-%%% Основные сведения %%%
-\newcommand{\thesisAuthorLastName}{\fixme{Фамилия}}
-\newcommand{\thesisAuthorOtherNames}{\fixme{Имя Отчество}}
-\newcommand{\thesisAuthorInitials}{\fixme{И.\,О.}}
-\newcommand{\thesisAuthor}             % Диссертация, ФИО автора
-{%
-    \texorpdfstring{% \texorpdfstring takes two arguments and uses the first for (La)TeX and the second for pdf
-        \thesisAuthorLastName~\thesisAuthorOtherNames% так будет отображаться на титульном листе или в тексте, где будет использоваться переменная
-    }{%
-        \thesisAuthorLastName, \thesisAuthorOtherNames% эта запись для свойств pdf-файла. В таком виде, если pdf будет обработан программами для сбора библиографических сведений, будет правильно представлена фамилия.
-    }
-}
-\newcommand{\thesisAuthorShort}        % Диссертация, ФИО автора инициалами
-{\thesisAuthorInitials~\thesisAuthorLastName}
-%\newcommand{\thesisUdk}                % Диссертация, УДК
-%{\fixme{xxx.xxx}}
-\newcommand{\thesisTitle}              % Диссертация, название
-{\fixme{Длинное название диссертационной работы, состоящее из~достаточно большого
-количества слов, совсем длинное длинное длинное длинное название, из~которого
-простому обывателю знакомы, в~лучшем случае, лишь отдельные слова}}
-\newcommand{\thesisSpecialtyNumber}    % Диссертация, специальность, номер
-{\fixme{XX.XX.XX}}
-\newcommand{\thesisSpecialtyTitle}     % Диссертация, специальность, название (название взято с сайта ВАК для примера)
-{\fixme{Технология обработки, хранения и~переработки злаковых, бобовых культур,
-крупяных продуктов, плодоовощной продукции и~виноградарства}}
-%% \newcommand{\thesisSpecialtyTwoNumber} % Диссертация, вторая специальность, номер
-%% {\fixme{XX.XX.XX}}
-%% \newcommand{\thesisSpecialtyTwoTitle}  % Диссертация, вторая специальность, название
-%% {\fixme{Теория и~методика физического воспитания, спортивной тренировки,
-%% оздоровительной и~адаптивной физической культуры}}
-\newcommand{\thesisDegree}             % Диссертация, ученая степень
-{\fixme{кандидата физико-математических наук}}
-\newcommand{\thesisDegreeShort}        % Диссертация, ученая степень, краткая запись
-{\fixme{канд. физ.-мат. наук}}
-\newcommand{\thesisCity}               % Диссертация, город написания диссертации
-{\fixme{Город}}
-\newcommand{\thesisYear}               % Диссертация, год написания диссертации
-{\the\year}
-\newcommand{\thesisOrganization}       % Диссертация, организация
-{\fixme{Федеральное государственное автономное образовательное учреждение высшего
-образования <<Длинное название образовательного учреждения <<АББРЕВИАТУРА>>}}
-\newcommand{\thesisOrganizationShort}  % Диссертация, краткое название организации для доклада
-{\fixme{НазУчДисРаб}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% ДАННЫЕ СТУДЕНТА --- единственный файл, который нужно заполнить        %%%%
+%%%% Здесь ФИО, группа, тема, руководитель, нормоконтролёр, приказ, сроки. %%%%
+%%%% Эти данные подставляются во все документы комплекта (ПЗ, ТЗ, ТП,      %%%%
+%%%% РД, РО, РСП): титульные листы, колонтитулы, аннотации.                 %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Красный \fixme{...} --- заглушка. Замените весь \fixme{...} своим текстом.
 
-\newcommand{\thesisInOrganization}     % Диссертация, организация в предложном падеже: Работа выполнена в ...
-{\fixme{учреждении с~длинным длинным длинным длинным названием, в~котором
-выполнялась данная диссертационная работа}}
+%%% Работа %%%
+% Тип работы нужен в двух падежах: «к ВКР» и «задание на ВКР»
+\newcommand{\workTypeDat}              % дательный: к <бакалаврской работе>
+{\fixme{бакалаврской работе}}
+\newcommand{\workTypeAcc}              % винительный: задание на <бакалаврскую работу>
+{\fixme{бакалаврскую работу}}
+\newcommand{\workTitle}                % Тема работы
+{\fixme{Название выпускной квалификационной работы}}
+\newcommand{\workTitleEng}             % Тема работы на английском
+{\fixme{English title of the thesis}}
+\newcommand{\workCode}                 % Общий код работы (суффикс документа добавится сам: -81, -91, ...)
+{\fixme{БР–09.03.04–10.19-00–00}}
+\newcommand{\keywords}                 % Ключевые слова (метаданные PDF и аннотации)
+{\fixme{ключевое слово, ещё слово}}
 
-%% \newcommand{\supervisorDead}{}           % Рисовать рамку вокруг фамилии
-\newcommand{\supervisorFio}              % Научный руководитель, ФИО
-{\fixme{Фамилия Имя Отчество}}
-\newcommand{\supervisorRegalia}          % Научный руководитель, регалии
-{\fixme{уч. степень, уч. звание}}
-\newcommand{\supervisorFioShort}         % Научный руководитель, ФИО
-{\fixme{И.\,О.~Фамилия}}
-\newcommand{\supervisorRegaliaShort}     % Научный руководитель, регалии
-{\fixme{уч.~ст.,~уч.~зв.}}
+%%% Приказ об утверждении темы %%%
+\newcommand{\orderNumber}{\fixme{000--ст}}      % номер приказа
+\newcommand{\orderDay}{\fixme{01}}              % число
+\newcommand{\orderMonth}{\fixme{января}}        % месяц словом, в родительном падеже
+\newcommand{\orderYear}{\the\year}              % год
 
-%% \newcommand{\supervisorTwoDead}{}        % Рисовать рамку вокруг фамилии
-%% \newcommand{\supervisorTwoFio}           % Второй научный руководитель, ФИО
-%% {\fixme{Фамилия Имя Отчество}}
-%% \newcommand{\supervisorTwoRegalia}       % Второй научный руководитель, регалии
-%% {\fixme{уч. степень, уч. звание}}
-%% \newcommand{\supervisorTwoFioShort}      % Второй научный руководитель, ФИО
-%% {\fixme{И.\,О.~Фамилия}}
-%% \newcommand{\supervisorTwoRegaliaShort}  % Второй научный руководитель, регалии
-%% {\fixme{уч.~ст.,~уч.~зв.}}
+%%% Срок представления работы %%%
+\newcommand{\deadlineDay}{\fixme{01}}           % число
+\newcommand{\deadlineMonth}{\fixme{июня}}       % месяц словом, в родительном падеже
 
-\newcommand{\opponentOneFio}           % Оппонент 1, ФИО
-{\fixme{Фамилия Имя Отчество}}
-\newcommand{\opponentOneRegalia}       % Оппонент 1, регалии
-{\fixme{доктор физико-математических наук, профессор}}
-\newcommand{\opponentOneJobPlace}      % Оппонент 1, место работы
-{\fixme{Не очень длинное название для места работы}}
-\newcommand{\opponentOneJobPost}       % Оппонент 1, должность
-{\fixme{старший научный сотрудник}}
+%%% Студент %%%
+\newcommand{\studentGroup}{\fixme{ПРИН-000}}                    % Группа
+\newcommand{\studentFio}{\fixme{Фамилия Имя Отчество}}          % ФИО (именительный падеж)
+\newcommand{\studentFioGen}{\fixme{Фамилии Имени Отчества}}     % ФИО (родительный падеж): задание выдано <кого>
+\newcommand{\studentShort}{\fixme{И.\,О.~Фамилия}}              % Инициалы и фамилия (для подписей)
+\newcommand{\studentFioEng}{\fixme{Name Surname}}               % ФИО латиницей
 
-\newcommand{\opponentTwoFio}           % Оппонент 2, ФИО
-{\fixme{Фамилия Имя Отчество}}
-\newcommand{\opponentTwoRegalia}       % Оппонент 2, регалии
-{\fixme{кандидат физико-математических наук}}
-\newcommand{\opponentTwoJobPlace}      % Оппонент 2, место работы
-{\fixme{Основное место работы c длинным длинным длинным длинным названием}}
-\newcommand{\opponentTwoJobPost}       % Оппонент 2, должность
-{\fixme{старший научный сотрудник}}
+%%% Научный руководитель %%%
+\newcommand{\supervisorFio}{\fixme{Фамилия Имя Отчество}}       % ФИО полностью
+\newcommand{\supervisorFioShort}{\fixme{И.\,О.~Фамилия}}        % Инициалы и фамилия (для подписей)
+\newcommand{\supervisorRegalia}{\fixme{уч. степень, должность}} % Степень, звание, должность
 
-%% \newcommand{\opponentThreeFio}         % Оппонент 3, ФИО
-%% {\fixme{Фамилия Имя Отчество}}
-%% \newcommand{\opponentThreeRegalia}     % Оппонент 3, регалии
-%% {\fixme{кандидат физико-математических наук}}
-%% \newcommand{\opponentThreeJobPlace}    % Оппонент 3, место работы
-%% {\fixme{Основное место работы c длинным длинным длинным длинным названием}}
-%% \newcommand{\opponentThreeJobPost}     % Оппонент 3, должность
-%% {\fixme{старший научный сотрудник}}
+%%% Нормоконтролёр %%%
+\newcommand{\normControllerFio}{\fixme{Фамилия Имя Отчество}}
+\newcommand{\normControllerFioShort}{\fixme{И.\,О.~Фамилия}}
+\newcommand{\normControllerRegalia}{\fixme{должность}}
 
-\newcommand{\leadingOrganizationTitle} % Ведущая организация, дополнительные строки. Удалить, чтобы не отображать в автореферате
-{\fixme{Федеральное государственное бюджетное образовательное учреждение высшего
-профессионального образования с~длинным длинным длинным длинным названием}}
+%%% Заведующий кафедрой %%%
+\newcommand{\headFio}{\fixme{Фамилия Имя Отчество}}
+\newcommand{\headFioShort}{\fixme{И.\,О.~Фамилия}}
+\newcommand{\headPost}{Зав. кафедрой ПОАС}
 
-\newcommand{\defenseDate}              % Защита, дата
-{\fixme{DD mmmmmmmm YYYY~г.~в~XX часов}}
-\newcommand{\defenseCouncilNumber}     % Защита, номер диссертационного совета
-{\fixme{Д\,123.456.78}}
-\newcommand{\defenseCouncilTitle}      % Защита, учреждение диссертационного совета
-{\fixme{Название учреждения}}
-\newcommand{\defenseCouncilAddress}    % Защита, адрес учреждение диссертационного совета
-{\fixme{Адрес}}
-\newcommand{\defenseCouncilPhone}      % Телефон для справок
-{\fixme{+7~(0000)~00-00-00}}
-
-\newcommand{\defenseSecretaryFio}      % Секретарь диссертационного совета, ФИО
-{\fixme{Фамилия Имя Отчество}}
-\newcommand{\defenseSecretaryRegalia}  % Секретарь диссертационного совета, регалии
-{\fixme{д-р~физ.-мат. наук}}            % Для сокращений есть ГОСТы, например: ГОСТ Р 7.0.12-2011 + http://base.garant.ru/179724/#block_30000
-
-% To avoid conflict with beamer class use \providecommand
-\providecommand{\keywords}%            % Ключевые слова для метаданных PDF диссертации и автореферата
-{}
+%%% Факультет, кафедра, направление (обычно менять не нужно) %%%
+\newcommand{\facultyName}{Электроники и вычислительной техники}
+\newcommand{\departmentName}{Программное обеспечение автоматизированных систем}
+\newcommand{\departmentCode}{10.19}
+\newcommand{\directionName}{\fixme{09.03.04 Программная инженерия}}
+\newcommand{\cityName}{Волгоград}
