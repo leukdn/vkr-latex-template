@@ -100,32 +100,6 @@ sorting=none,% настройка сортировки списка литера
     \fi
 \fi
 
-\ifsynopsis
-\ifnumgreater{\value{usefootcite}}{0}{
-    \ExecuteBibliographyOptions{autocite=footnote}
-    \newbibmacro*{cite:full}{%
-        \printtext[bibhypertarget]{%
-            \usedriver{%
-                \DeclareNameAlias{sortname}{default}%
-            }{%
-                \thefield{entrytype}%
-            }%
-        }%
-        \usebibmacro{shorthandintro}%
-    }
-    \DeclareCiteCommand{\smartcite}[\mkbibfootnote]{%
-        \usebibmacro{prenote}%
-    }{%
-        \usebibmacro{citeindex}%
-        \usebibmacro{cite:full}%
-    }{%
-        \multicitedelim%
-    }{%
-        \usebibmacro{postnote}%
-    }
-}{}
-\fi
-
 %%% Подключение файлов bib %%%
 \addbibresource[label=bl-external]{biblio/external.bib}
 \addbibresource[label=bl-author]{biblio/author.bib}
@@ -281,55 +255,15 @@ sorting=none,% настройка сортировки списка литера
     }
 }{}
 
-\ifsynopsis
-\else
 \DeclareSourcemap{ %модификация bib файла перед тем, как им займётся biblatex
     \maps{
         \map[overwrite]{% стираем значения всех полей addendum
             \perdatasource{biblio/author.bib}
-            \step[fieldset=addendum, null] %чтобы избавиться от информации об объёме авторских статей, в отличие от автореферата
+            \step[fieldset=addendum, null] %чтобы избавиться от информации об объёме авторских статей
         }
     }
 }
-\fi
 
-\ifpresentation
-% удаляем лишние поля в списке литературы презентации
-% их названия можно узнать в файле presentation.bbl
-\DeclareSourcemap{
-    \maps{
-    \map[overwrite,foreach={%
-        % {{{ Список лишних полей в презентации
-        address,%
-        chapter,%
-        edition,%
-        editor,%
-        eid,%
-        howpublished,%
-        institution,%
-        key,%
-        month,%
-        note,%
-        number,%
-        organization,%
-        pages,%
-        publisher,%
-        school,%
-        series,%
-        type,%
-        media,%
-        url,%
-        doi,%
-        location,%
-        volume,%
-        % Список лишних полей в презентации }}}
-    }]{
-        \perdatasource{biblio/author.bib}
-        \step[fieldset=$MAPLOOP,null]
-    }
-    }
-}
-\fi
 
 \defbibfilter{vakscopuswos}{%
     keyword=biblioauthorvak or keyword=biblioauthorscopus or keyword=biblioauthorwos
@@ -616,11 +550,7 @@ sorting=none,% настройка сортировки списка литера
 % Порядок команд `\printbibliography` должен соответствовать порядку в файле common/characteristic.tex
 \newcommand*{\insertbiblioauthorgrouped}{
     \section*{\bibtitleauthor}
-    \ifsynopsis
-    \printbibliography[heading=pubsubgroup, section=0, keyword=biblioauthorvak,    title=\bibtitleauthorvak,resetnumbers=true] % Работы автора из списка ВАК (сброс нумерации)
-    \else
     \printbibliography[heading=pubsubgroup, section=0, keyword=biblioauthorvak,    title=\bibtitleauthorvak,resetnumbers=false] % Работы автора из списка ВАК (сквозная нумерация)
-    \fi
     \printbibliography[heading=pubsubgroup, section=0, keyword=biblioauthorwos,    title=\bibtitleauthorwos,resetnumbers=false]% Работы автора, индексируемые Web of Science
     \printbibliography[heading=pubsubgroup, section=0, keyword=biblioauthorscopus, title=\bibtitleauthorscopus,resetnumbers=false]% Работы автора, индексируемые Scopus
     \printbibliography[heading=pubsubgroup, section=0, keyword=biblioauthorpatent, title=\bibtitleauthorpatent,resetnumbers=false]% Патенты

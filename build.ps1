@@ -1,6 +1,6 @@
 # Сборка LaTeX-проекта в Docker (TeX Live), Windows PowerShell
 # Запуск из папки проекта:  .\build.ps1
-# Другой главный файл:      .\build.ps1 -Main synopsis.tex
+# Другой главный файл:      .\build.ps1 -Main другой.tex
 # Другой компилятор:        .\build.ps1 -Engine lualatex
 # Очистка временных файлов: .\build.ps1 -Clean
 

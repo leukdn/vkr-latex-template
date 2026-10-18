@@ -49,7 +49,7 @@ NOTESON ?= # 0=off;1=on, separate slide;2=on, same slide
 LATEXFLAGS ?= -halt-on-error -file-line-error
 LATEXMKFLAGS ?= -silent
 BIBERFLAGS ?= # --fixinits
-REGEXDIRS ?= . Dissertation Synopsis Presentation # distclean dirs
+REGEXDIRS ?= . Dissertation # distclean dirs
 TIMERON ?= # show CPU usage
 TIKZFILE ?= # .tikz file for tikz rule
 USEDEV ?= # use development version
@@ -76,7 +76,7 @@ export TIKZFILE
 export USEDEV
 
 ##! компиляция всех файлов
-all: synopsis dissertation presentation
+all: dissertation
 
 define compile
 	latexmk -norc -r $(MKRC) $(LATEXMKFLAGS) $(BACKEND) -jobname=$(TARGET) $(SOURCE)
@@ -88,53 +88,16 @@ dissertation: SOURCE=dissertation
 dissertation:
 	$(compile)
 
-##! компиляция автореферата
-synopsis: TARGET=synopsis
-synopsis: SOURCE=synopsis
-synopsis:
-	$(compile)
-
-##! компиляция презентации
-presentation: TARGET=presentation
-presentation: SOURCE=presentation
-presentation:
-	$(compile)
-
 ##! компиляция черновика диссертации
 dissertation-draft: DRAFTON=1
 dissertation-draft: dissertation
 
-##! компиляция черновика автореферата
-synopsis-draft: DRAFTON=1
-synopsis-draft: synopsis
-
-##! компиляция диссертации, автореферата, и презентации при помощи pdflatex
+##! компиляция диссертации при помощи pdflatex
 pdflatex: BACKEND=-pdf
-pdflatex: dissertation synopsis presentation
+pdflatex: dissertation
 
 ##! компиляция черновиков всех файлов
-draft: dissertation-draft synopsis-draft
-
-##! компиляция автореферата в формате А4 для печати
-synopsis-booklet: synopsis
-synopsis-booklet: SOURCE=synopsis_booklet
-synopsis-booklet: TARGET=synopsis_booklet
-synopsis-booklet:
-	$(compile)
-
-##! компиляция презентации в формате А4 для печати
-presentation-booklet: presentation
-presentation-booklet: SOURCE=presentation_booklet
-presentation-booklet: TARGET=presentation_booklet
-presentation-booklet:
-	$(compile)
-
-##! компиляция презентации в формате А4 с комментариями для совета (раздаточный материал)
-presentation-handout: presentation
-presentation-handout: SOURCE=presentation_handout
-presentation-handout: TARGET=presentation_handout
-presentation-handout:
-	$(compile)
+draft: dissertation-draft
 
 ##! компиляция tikz графики
 tikz: SOURCE=tikz
@@ -143,10 +106,9 @@ tikz: TARGET=$(basename $(notdir $(TIKZFILE)))
 tikz:
 	$(compile)
 
-##! добавление .pdf автореферата и диссертации в систему контроля версий
+##! добавление .pdf диссертации в систему контроля версий
 release: all
 	git add dissertation.pdf
-	git add synopsis.pdf
 
 ##! очистка от временных файлов цели TARGET
 clean-target:
@@ -159,22 +121,11 @@ distclean-target:
 ##! очистка проекта от временных файлов
 clean:
 	"$(MAKE)" SOURCE=dissertation TARGET=dissertation clean-target
-	"$(MAKE)" SOURCE=synopsis TARGET=synopsis clean-target
-	"$(MAKE)" SOURCE=presentation TARGET=presentation clean-target
-	"$(MAKE)" SOURCE=presentation_booklet TARGET=presentation_booklet clean-target
-	"$(MAKE)" SOURCE=presentation_handout TARGET=presentation_handout clean-target
 
 ##! полная очистка проекта от временных файлов
 distclean:
 	"$(MAKE)" SOURCE=dissertation TARGET=dissertation distclean-target
-	"$(MAKE)" SOURCE=synopsis TARGET=synopsis distclean-target
-	"$(MAKE)" SOURCE=presentation TARGET=presentation distclean-target
-	"$(MAKE)" SOURCE=presentation_booklet TARGET=presentation_booklet distclean-target
-	"$(MAKE)" SOURCE=presentation_handout TARGET=presentation_handout distclean-target
 
-# include after "all" rule
-include examples.mk
-
-.PHONY: all dissertation synopsis presentation dissertation-draft \
-synopsis-draft pdflatex draft synopsis-booklet presentation-booklet\
+.PHONY: all dissertation dissertation-draft \
+pdflatex draft \
 tikz release clean-target distclean-target clean distclean
