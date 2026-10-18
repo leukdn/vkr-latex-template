@@ -21,7 +21,7 @@ include compress.mk
 MKRC ?= latexmkrc
 
 # Source .tex file
-SOURCE ?= dissertation
+SOURCE ?= pz
 
 # LaTeX compiler output .pdf file
 TARGET ?= $(SOURCE)
@@ -49,7 +49,7 @@ NOTESON ?= # 0=off;1=on, separate slide;2=on, same slide
 LATEXFLAGS ?= -halt-on-error -file-line-error
 LATEXMKFLAGS ?= -silent
 BIBERFLAGS ?= # --fixinits
-REGEXDIRS ?= . Dissertation # distclean dirs
+REGEXDIRS ?= . PZ # distclean dirs
 TIMERON ?= # show CPU usage
 TIKZFILE ?= # .tikz file for tikz rule
 USEDEV ?= # use development version
@@ -76,28 +76,28 @@ export TIKZFILE
 export USEDEV
 
 ##! компиляция всех файлов
-all: dissertation
+all: pz
 
 define compile
 	latexmk -norc -r $(MKRC) $(LATEXMKFLAGS) $(BACKEND) -jobname=$(TARGET) $(SOURCE)
 endef
 
 ##! компиляция диссертации
-dissertation: TARGET=dissertation
-dissertation: SOURCE=dissertation
-dissertation:
+pz: TARGET=pz
+pz: SOURCE=pz
+pz:
 	$(compile)
 
 ##! компиляция черновика диссертации
-dissertation-draft: DRAFTON=1
-dissertation-draft: dissertation
+pz-draft: DRAFTON=1
+pz-draft: pz
 
 ##! компиляция диссертации при помощи pdflatex
 pdflatex: BACKEND=-pdf
-pdflatex: dissertation
+pdflatex: pz
 
 ##! компиляция черновиков всех файлов
-draft: dissertation-draft
+draft: pz-draft
 
 ##! компиляция tikz графики
 tikz: SOURCE=tikz
@@ -108,7 +108,7 @@ tikz:
 
 ##! добавление .pdf диссертации в систему контроля версий
 release: all
-	git add dissertation.pdf
+	git add pz.pdf
 
 ##! очистка от временных файлов цели TARGET
 clean-target:
@@ -120,12 +120,12 @@ distclean-target:
 
 ##! очистка проекта от временных файлов
 clean:
-	"$(MAKE)" SOURCE=dissertation TARGET=dissertation clean-target
+	"$(MAKE)" SOURCE=pz TARGET=pz clean-target
 
 ##! полная очистка проекта от временных файлов
 distclean:
-	"$(MAKE)" SOURCE=dissertation TARGET=dissertation distclean-target
+	"$(MAKE)" SOURCE=pz TARGET=pz distclean-target
 
-.PHONY: all dissertation dissertation-draft \
+.PHONY: all pz pz-draft \
 pdflatex draft \
 tikz release clean-target distclean-target clean distclean

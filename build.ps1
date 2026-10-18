@@ -5,7 +5,7 @@
 # Очистка временных файлов: .\build.ps1 -Clean
 
 param(
-    [string]$Main   = "dissertation.tex",
+    [string]$Main   = "pz.tex",
     [ValidateSet("xelatex", "lualatex", "pdflatex")]
     [string]$Engine = "xelatex",
     [string]$Image  = "texlive/texlive:latest",   # позже заменить на конкретную версию, чтобы зафиксировать TeX Live

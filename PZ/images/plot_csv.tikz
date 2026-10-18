@@ -15,10 +15,10 @@
 		x tick label style={rotate=90,anchor=east}
 		]
 		\addplot[color=red,mark={},thick]
-		table[header=false,x index=0,y index=1,col sep=comma] {Dissertation/images/plot_csv.csv};
+		table[header=false,x index=0,y index=1,col sep=comma] {PZ/images/plot_csv.csv};
 		\addlegendentry{sin}
 		\addplot[color=blue,mark={},dotted,thick]
-		table[header=false,x index=0,y index=2,col sep=comma] {Dissertation/images/plot_csv.csv};
+		table[header=false,x index=0,y index=2,col sep=comma] {PZ/images/plot_csv.csv};
 		\addlegendentry{cos}
 		\addlegendimage{color=brown,mark={},dashdotted,thick}
 		\addlegendentry{lin}
@@ -32,6 +32,6 @@
 		axis x line=none,
 		]
 		\addplot[color=brown,mark={},dashdotted,thick]
-		table[header=false,x index=0,y index=0,col sep=comma] {Dissertation/images/plot_csv.csv};
+		table[header=false,x index=0,y index=0,col sep=comma] {PZ/images/plot_csv.csv};
 	\end{semilogyaxis}
 \end{tikzpicture}

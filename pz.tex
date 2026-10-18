@@ -5,18 +5,18 @@
 
 \input{common/setup}            % общие настройки шаблона
 \input{common/packages}         % Пакеты общие для диссертации и автореферата
-\input{Dissertation/dispackages}    % Пакеты для диссертации
-\input{Dissertation/userpackages}   % Пакеты для специфических пользовательских задач
+\input{PZ/dispackages}    % Пакеты для диссертации
+\input{PZ/userpackages}   % Пакеты для специфических пользовательских задач
 
-\input{Dissertation/setup}      % Упрощённые настройки шаблона
+\input{PZ/setup}      % Упрощённые настройки шаблона
 
 \input{common/newnames}         % Новые переменные, для всего проекта
 
 \input{common/data}             % Основные сведения
 \input{common/fonts}            % Определение шрифтов (частичное)
 \input{common/styles}           % Стили общие для диссертации и автореферата
-\input{Dissertation/disstyles}  % Стили для диссертации
-\input{Dissertation/userstyles} % Стили для специфических пользовательских задач
+\input{PZ/disstyles}  % Стили для диссертации
+\input{PZ/userstyles} % Стили для специфических пользовательских задач
 
 %%% Библиография. Выбор движка для реализации %%%
 % Здесь только проверка установленного ключа. Сама настройка выбора движка
@@ -43,8 +43,8 @@
 % Затем, для вывода отдельных частей можно воспользоваться командой \includeonly
 % Ниже примеры использования команды:
 %
-%\includeonly{Dissertation/part2}
-%\includeonly{Dissertation/contents,Dissertation/appendix,Dissertation/conclusion}
+%\includeonly{PZ/part2}
+%\includeonly{PZ/contents,PZ/appendix,PZ/conclusion}
 %
 % Если все команды закомментированы, то документ будет выведен в PDF файл полностью
 
@@ -53,27 +53,27 @@
 % https://tex.stackexchange.com/a/156050
 \gappto\captionsrussian{\input{common/renames}} % for polyglossia and babel
 \input{common/renames}
-\gappto\captionsrussian{\input{Dissertation/renames}} % for polyglossia and babel
-\input{Dissertation/renames}
+\gappto\captionsrussian{\input{PZ/renames}} % for polyglossia and babel
+\input{PZ/renames}
 
 %%% Структура диссертации (ГОСТ Р 7.0.11-2011, 4)
-\include{Dissertation/title}           % Титульный лист
-\include{Dissertation/contents}        % Оглавление
+\include{PZ/title}           % Титульный лист
+\include{PZ/contents}        % Оглавление
 \ifnumequal{\value{contnumfig}}{1}{}{\counterwithout{figure}{chapter}}
 \ifnumequal{\value{contnumtab}}{1}{}{\counterwithout{table}{chapter}}
-\include{Dissertation/introduction}    % Введение
+\include{PZ/introduction}    % Введение
 \ifnumequal{\value{contnumfig}}{1}{\counterwithout{figure}{chapter}
 }{\counterwithin{figure}{chapter}}
 \ifnumequal{\value{contnumtab}}{1}{\counterwithout{table}{chapter}
 }{\counterwithin{table}{chapter}}
-\include{Dissertation/part1}           % Глава 1
-\include{Dissertation/part2}           % Глава 2
-\include{Dissertation/part3}           % Глава 3
-\include{Dissertation/conclusion}      % Заключение
-\include{Dissertation/acronyms}        % Список сокращений и условных обозначений
-\include{Dissertation/dictionary}      % Словарь терминов
-\include{Dissertation/references}      % Список литературы
-\include{Dissertation/lists}           % Списки таблиц и изображений (иллюстративный материал)
+\include{PZ/part1}           % Глава 1
+\include{PZ/part2}           % Глава 2
+\include{PZ/part3}           % Глава 3
+\include{PZ/conclusion}      % Заключение
+\include{PZ/acronyms}        % Список сокращений и условных обозначений
+\include{PZ/dictionary}      % Словарь терминов
+\include{PZ/references}      % Список литературы
+\include{PZ/lists}           % Списки таблиц и изображений (иллюстративный материал)
 
 \setcounter{totalchapter}{\value{chapter}} % Подсчёт количества глав
 
@@ -84,7 +84,7 @@
 \renewcommand*{\afterchapternum}{\par\nobreak\vskip \midchapskip}
 \renewcommand\thechapter{\Asbuk{chapter}} % Чтобы приложения русскими буквами нумеровались
 
-\include{Dissertation/appendix}        % Приложения
+\include{PZ/appendix}        % Приложения
 
 \setcounter{totalappendix}{\value{chapter}} % Подсчёт количества приложений
 

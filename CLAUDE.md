@@ -8,7 +8,7 @@
 - LaTeX не установлен локально. Всё собирается в Docker через образ `texlive/texlive`.
 - Команда сборки (Windows PowerShell, из корня проекта):
   ```
-  .\build.ps1                      # собирает dissertation.tex (XeLaTeX)
+  .\build.ps1                      # собирает pz.tex (XeLaTeX)
   .\build.ps1 -Engine lualatex     # то же, но через LuaLaTeX
   .\build.ps1 -Clean               # удалить временные файлы
   ```

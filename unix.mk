@@ -9,7 +9,7 @@ FONTFAMILY ?= 2 # Используются шрифты семейства Liber
 
 INDENT_SETTINGS ?= indent.yaml
 ifeq ($(INDENT_FILES),)
-INDENT_FILES += $(wildcard Dissertation/part*.tex)
+INDENT_FILES += $(wildcard PZ/part*.tex)
 INDENT_FILES += Synopsis/content.tex
 INDENT_FILES += Presentation/content.tex
 endif

@@ -31,9 +31,9 @@
 ### Пользовательские правила
 
 ### Откоментируйте и измените эти строки, чтобы задать файлы для форматирования
-# INDENT_FILES += $(wildcard Dissertation/part1/*.tex)
-# INDENT_FILES += $(wildcard Dissertation/part2/*.tex)
-# INDENT_FILES += $(wildcard Dissertation/part3/*.tex)
-# INDENT_FILES += $(wildcard Dissertation/part4/*.tex)
+# INDENT_FILES += $(wildcard PZ/part1/*.tex)
+# INDENT_FILES += $(wildcard PZ/part2/*.tex)
+# INDENT_FILES += $(wildcard PZ/part3/*.tex)
+# INDENT_FILES += $(wildcard PZ/part4/*.tex)
 # INDENT_FILES += Synopsis/content.tex
 # INDENT_FILES += Presentation/prescontent.tex

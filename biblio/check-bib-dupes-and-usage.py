@@ -72,8 +72,8 @@ for author in authors:
 print("Total cites: ", len(cites))
 
 path = os.getcwd()
-path_fig = os.path.join(path, '../Dissertation')
-print("Dissertation path: ", path_fig)
+path_fig = os.path.join(path, '../PZ')
+print("PZ path: ", path_fig)
 os.chdir(path_fig)
 files = []
 for fname in glob.iglob('*.tex'):
