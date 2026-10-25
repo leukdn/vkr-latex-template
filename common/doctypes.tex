@@ -41,3 +41,13 @@
 \csdef{doc@rd@dir}{RD}
 \csdef{doc@ro@dir}{RO}
 \csdef{doc@rsp@dir}{RSP}
+
+%%% Виды работ (выбираются полем \workKind в common/data.tex) %%%
+% \DefineWorkKind{вид}{код вида в обозначении}{дательный падеж}{винительный падеж}
+\newcommand{\DefineWorkKind}[4]{%
+  \csdef{wk@#1@code}{#2}%
+  \csdef{wk@#1@dat}{#3}%
+  \csdef{wk@#1@acc}{#4}%
+}
+\DefineWorkKind{bachelor}{ВКРБ}{выпускной квалификационной работе бакалавра}{выпускную квалификационную работу бакалавра}
+\DefineWorkKind{master}{МД}{магистерской диссертации}{магистерскую диссертацию}

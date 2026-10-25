@@ -14,14 +14,14 @@
 \newcommand{\TitleHeading}{%
 Министерство науки и высшего образования Российской Федерации\\
 Федеральное государственное бюджетное образовательное учреждение высшего образования\\
-Волгоградский государственный технический университет\\
+<<Волгоградский государственный технический университет>>\\
 }
 
 % Поле с подписью: текст над линией, подпись в скобках под ней.
 % #1 --- ширина поля, #2 --- подпись под линией, #3 --- текст над линией.
 % (в ulem-версии это была формула $\underset{\text{(#2)}}{\uline{\makebox[#1]{#3}}}$)
 \newcommand{\TitleField}[3]{%
-  \parbox[t]{#1}{\centering\strut #3\\[-0.7ex]\rule{\linewidth}{0.4pt}\\[-0.8ex]{\footnotesize (#2)}}%
+  \parbox[t]{#1}{\centering\strut #3\\[-0.7ex]\rule{\linewidth}{0.4pt}\\[-0.8ex]{\scriptsize (#2)}}%
 }
 
 % То же, но ширина поля подгоняется под текст или подпись (что шире)
@@ -91,34 +91,75 @@
     \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}\small}
   {\end{list}}
 \newenvironment{titlenumlist}
-  {\begin{list}{\arabic{titleitemnum}}{\usecounter{titleitemnum}%
+  {\begin{list}{\arabic{titleitemnum})}{\usecounter{titleitemnum}%
     \setlength{\leftmargin}{1.5em}\setlength{\labelwidth}{1.5em}%
     \setlength{\labelsep}{0.4em}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
     \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}\small}
   {\end{list}}
 \newcommand{\titleitem}[1]{\item\leavevmode\underline{\hbox to \linewidth{#1\hfill}}}
 
-%%% Даты и подписи (даты берутся из common/data.tex) %%%
-\newcommand{\TitleApprovalDate}{<<\approvalDay>> \approvalMonth\ \approvalYear~г.}
-\newcommand{\TitleSignDate}{<<\signDay>> \signMonth\ \signYear~г.}
+%%% Даты на бланках (берутся из common/data.tex) %%%
+% Если поле пустое ({}), вместо него рисуется прочерк: дату поставят от руки.
+% #1 --- число, #2 --- месяц словом, #3 --- год.
+% \protected@edef раскрывает макрос данных, чтобы проверить, пуст ли он
+% (\fixme-заглушка не пуста, пустое поле {} --- пусто); \ifdefempty --- команда etoolbox.
+\makeatletter
+\newcommand{\TitleDate}[3]{%
+  \protected@edef\titledatetmp{#1}%
+  \ifdefempty{\titledatetmp}%
+    {<<\makebox[1.2cm]{\hrulefill}>>\ \makebox[2.5cm]{\hrulefill}\ #3~г.}%
+    {<<#1>> #2\ #3~г.}%
+}
+\makeatother
+\newcommand{\TitleApprovalDate}{\TitleDate{\approvalDay}{\approvalMonth}{\approvalYear}}
+\newcommand{\TitleSignDate}{\TitleDate{\signDay}{\signMonth}{\signYear}}
 
-% Блок «УТВЕРЖДАЮ» (заведующий кафедрой)
-\newcommand{\TitleApproval}{%
-  \begin{minipage}[c]{18em}
+%%% Подписи под линиями (мелким шрифтом) %%%
+\newcommand{\TitleSignCaption}{%
+  \makebox[3.5cm]{\scriptsize (подпись)}~\makebox[3cm]{\scriptsize (инициалы, фамилия)}%
+}
+
+% Блок «УТВЕРЖДАЮ» (заведующий кафедрой).
+% #1 --- заголовок блока (УТВЕРЖДАЮ: / Утверждаю), #2--#4 --- число, месяц, год.
+\newcommand{\TitleApprovalBox}[4]{%
+  \begin{minipage}[t]{0.48\linewidth}
   \begin{flushright}
-  УТВЕРЖДАЮ\\
+  #1\\
   \headPost\\
-  \makebox[3.5cm]{\hrulefill}~\headFioShort\\
-  \TitleApprovalDate
+  \makebox[3.5cm]{\hrulefill}~\makebox[3cm][r]{\headFioShort}\\[-0.4ex]
+  \TitleSignCaption\\
+  \TitleDate{#2}{#3}{#4}
   \end{flushright}
   \end{minipage}%
 }
+% Для титульных листов и листов утверждения
+\newcommand{\TitleApproval}{\TitleApprovalBox{УТВЕРЖДАЮ:}{\approvalDay}{\approvalMonth}{\approvalYear}}
+% Для обложки ПЗ
+\newcommand{\TitleApprovalCover}{\TitleApprovalBox{Утверждаю}{\approvalDay}{\approvalMonth}{\approvalYear}}
+% Для задания на работу (своя дата)
+\newcommand{\TitleApprovalTask}{\TitleApprovalBox{Утверждаю}{\taskApprovalDay}{\taskApprovalMonth}{\taskApprovalYear}}
 
-% Блок подписи научного руководителя
+% Блок «Согласовано» (представитель предприятия): всё заполняется от руки
+\newcommand{\TitleAgreement}{%
+  \begin{minipage}[t]{0.48\linewidth}
+  \begin{center}
+  Согласовано\\[1ex]
+  \rule{0.98\linewidth}{0.4pt}\\[-0.6ex]
+  {\scriptsize (должность главного специалиста предприятия)}\\[0.5ex]
+  \TitleField{3cm}{подпись}{}\hspace{0.3cm}\TitleField{4.4cm}{инициалы, фамилия}{}\\[0.3ex]
+  \TitleDate{}{}{20\makebox[0.8cm]{\hrulefill}}
+  \end{center}
+  \end{minipage}%
+}
+
+% Строка со званием/должностью печатается, только если поле в data.tex не пусто
+\newcommand{\TitleRegalia}[1]{\ifdefempty{#1}{}{#1\\}}
+
+% Блок подписи руководителя работы
 \newcommand{\TitleDirector}{%
   \begin{minipage}[c]{15em}
-  Научный руководитель\\
-  \supervisorRegalia\\
+  Руководитель работы\\
+  \TitleRegalia{\supervisorRegalia}%
   \makebox[3.5cm]{\hrulefill}~\supervisorFioShort\\
   \TitleSignDate
   \end{minipage}%
@@ -127,8 +168,8 @@
 % Блок подписи нормоконтролёра
 \newcommand{\TitleNormController}{%
   \begin{minipage}[c]{15em}
-  Нормоконтролёр\\
-  \normControllerRegalia\\
+  Нормоконтролер\\
+  \TitleRegalia{\normControllerRegalia}%
   \makebox[3.5cm]{\hrulefill}~\normControllerFioShort\\
   \TitleSignDate
   \end{minipage}%
@@ -144,8 +185,23 @@
   \end{minipage}%
 }
 
-% Низ титульного листа: город и год
-\newcommand{\TitleCityYear}{\begin{center}\cityName,~\the\year\end{center}}
+% Подписи внизу титульного листа и листа утверждения:
+% руководитель справа, ниже нормоконтролёр слева и исполнитель справа
+\newcommand{\TitleSignBlocks}{%
+  \begin{flushright}
+  \TitleDirector
+  \end{flushright}
+  \vspace{8mm}
+  \begin{flushleft}
+  \TitleNormController
+  \hfill
+  \TitleImplementer
+  \end{flushleft}
+}
+
+% Низ титульного листа: город и год (на обложке ПЗ без запятой)
+\newcommand{\TitleCityYear}{\begin{center}\cityName,~\the\year~г.\end{center}}
+\newcommand{\TitleCityYearCover}{\begin{center}\cityName~\the\year~г.\end{center}}
 
 %%% Титульный лист документа комплекта: ТЗ, ТП, РД, РО, РСП (#1 --- id документа) %%%
 \newcommand{\TitleStandard}[1]{%
@@ -167,15 +223,7 @@
   Листов \DocSheets{#1}\\
   \vspace{8mm}
   \end{center}
-  \begin{flushright}
-  \TitleDirector
-  \end{flushright}
-  \vspace{8mm}
-  \begin{flushleft}
-  \TitleNormController
-  \hfill
-  \TitleImplementer
-  \end{flushleft}
+  \TitleSignBlocks
   \vspace{\fill}
   \TitleCityYear
 }
@@ -184,23 +232,24 @@
 \newcommand{\TitleApprovalSheet}[1]{%
   \clearpage
   \thispagestyle{empty}%
+  \begin{center}
+  \TitleHeading
+  Кафедра <<\departmentName>>\\
+  \end{center}
+  \vspace{\fill}
   \hfill\TitleApproval
-  \vspace{\fill}
-  \vspace{\fill}
-  \vspace{\fill}
+  \vspace{8mm}
   \begin{center}
   \workTitle\\
-  \vspace{8mm}
-  ЛИСТ УТВЕРЖДЕНИЯ\\
-  \luCode~\DocInfo{#1}{suffix}~\luPart-ЛУ\\
-  Листов 1\\
   \vspace{\fill}
+  ЛИСТ УТВЕРЖДЕНИЯ\\
+  \vspace{8mm}
+  \luCode~\DocInfo{#1}{suffix}~\luPart-ЛУ\\
+  \vspace{8mm}
+  Листов 1\\
+  \vspace{8mm}
   \end{center}
-  \begin{flushright}
-  \TitleDirector
-  \vfill
-  \TitleImplementer
-  \end{flushright}
+  \TitleSignBlocks
   \vspace{\fill}
   \TitleCityYear
 }
@@ -215,7 +264,7 @@
   \TitleLine{Факультет}{\facultyName}
   \TitleLine{Кафедра}{\departmentName}
   \vfill
-  \hfill\TitleApproval
+  \noindent\ifdefstring{\showAgreement}{yes}{\TitleAgreement\hfill}{\hfill}\TitleApprovalCover\par
   \vfill
   \begin{center}
   ПОЯСНИТЕЛЬНАЯ ЗАПИСКА
@@ -224,28 +273,27 @@
   \hfill
   на тему\par
   \TitleLongLine{}{\workTitle}
-  \medskip
+  \smallskip
   \noindent Автор~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{8cm}{фамилия, имя, отчество}{\studentFio}\par
   \noindent Обозначение~\TitleFieldAuto{код документа}{\workCode}\par
   \noindent Группа~\TitleField{3cm}{шифр группы}{\studentGroup}\par
-  \noindent Направление~\TitleField{25.9em}{код по ОКСО, наименование направления, программы}{\directionName}\par
-  \TitleBlankLine
-  \medskip
+  \noindent Направление~\TitleField{25.9em}{код и наименование направления, наименование программы (профиля)}{\directionCode\ --- \directionName, \programName}\par
+  \smallskip
   \noindent Руководитель работы~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
-  \medskip
+  \smallskip
   \noindent Консультанты по разделам:\par
   \TitleConsultant
   \TitleConsultant
   \vfill
-  \noindent Нормоконтролёр~\TitleField{6cm}{подпись и дата подписания}{}
+  \noindent Нормоконтролер~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{5cm}{инициалы и фамилия}{\normControllerFioShort}\par
   \vfill
-  \TitleCityYear
+  \TitleCityYearCover
   % --- Лист 2: задание на работу (двусторонний лист, считается за одну страницу) ---
   \clearpage
   \thispagestyle{empty}%
@@ -254,9 +302,12 @@
   \end{center}
   \TitleLine{Кафедра}{\departmentName}
   \vfill
-  \hfill\TitleApproval
+  \hfill\TitleApprovalTask
   \vfill
-  \noindent Задание на~\TitleField{26.9em}{наименование вида работы}{\workTypeAcc}\par
+  \begin{center}
+  \textbf{ЗАДАНИЕ}
+  \end{center}
+  \noindent на~\TitleField{26.9em}{наименование вида работы}{\workTypeAcc}\par
   \noindent Студент~\TitleField{28em}{фамилия, имя, отчество}{\studentFio}\par
   \noindent Код кафедры~\underline{\makebox[4cm]{\departmentCode}}
   \hfill
@@ -267,15 +318,11 @@
   \noindent Утверждена приказом по университету от
   <<\underline{\makebox[0.5cm]{\orderDay}}>>
   \underline{\makebox[1.8cm]{\orderMonth}}
-  \underline{\makebox[1.2cm]{\orderYear}}
+  \underline{\makebox[1.2cm]{\orderYear}}~г.
   №\underline{\makebox[2cm]{\orderNumber}}\par
-  \noindent Срок представления готовой работы
-  <<\underline{\makebox[0.5cm]{\deadlineDay}}>>
-  \underline{\makebox[2cm]{\deadlineMonth}}
-  \underline{\makebox[1.2cm]{\deadlineYear}}
-  \TitleField{35mm}{подпись студента}{}\par
+  \noindent Срок представления готовой работы (проекта)~\TitleField{4cm}{дата, подпись студента}{\deadlineDate}\par
   \medskip
-  \noindent Исходные данные для выполнения работы\par
+  \noindent Исходные данные для выполнения работы (проекта)\par
   \TitleLongLine{}{\workInitialData}
   % Оборот листа
   \clearpage
@@ -286,7 +333,7 @@
   \noindent Перечень графического материала
   \begin{titlenumlist}\workGraphics\end{titlenumlist}
   \vfill
-  \noindent Руководитель работы~\TitleField{6cm}{подпись и дата подписания}{}
+  \noindent Руководитель работы (проекта)~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
   \medskip

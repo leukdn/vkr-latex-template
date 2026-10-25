@@ -9,7 +9,17 @@
 \newcommand{\DocInfo}[2]{\csuse{doc@#1@#2}}
 
 % Код документа: общий код работы + суффикс документа (МД–09.04.04–10.19-04–19-91)
-\newcommand{\DocCode}[1]{\workCode-\DocInfo{#1}{suffix}}
+\newcommand{\DocCode}[1]{\workCode–\DocInfo{#1}{suffix}}
+
+%%% Вид работы и код работы, собираемые из полей common/data.tex %%%
+% Код вида (ВКРБ / МД) и падежные формы берутся из таблицы видов (common/doctypes.tex);
+% их можно заменить своими: \workTypeDatOverride и \workTypeAccOverride в data.tex.
+% \ifdefined проверяет, определена ли команда.
+\newcommand{\workKindCode}{\csuse{wk@\workKind @code}}
+\newcommand{\workTypeDat}{\ifdefined\workTypeDatOverride\workTypeDatOverride\else\csuse{wk@\workKind @dat}\fi}
+\newcommand{\workTypeAcc}{\ifdefined\workTypeAccOverride\workTypeAccOverride\else\csuse{wk@\workKind @acc}\fi}
+% Код работы: ВКРБ–09.03.04–10.19–05–26 (вид–направление–кафедра–номер студента–год)
+\newcommand{\workCode}{\workKindCode–\directionCode–\departmentCode–\studentNumber–\workYear}
 
 % Приказ одной строкой: № 346-ст от 11 марта 2020 года
 \newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}

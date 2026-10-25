@@ -5,21 +5,36 @@
 %%%% РД, РО, РСП): титульные листы, колонтитулы, аннотации.                 %%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Красный \fixme{...} --- заглушка. Замените весь \fixme{...} своим текстом.
+% Пустое поле даты ({}) на титульных листах превращается в прочерки для подписи от руки.
 
 %%% Работа %%%
-% Тип работы нужен в двух падежах: «к ВКР» и «задание на ВКР»
-\newcommand{\workTypeDat}              % дательный: к <бакалаврской работе>
-{\fixme{бакалаврской работе}}
-\newcommand{\workTypeAcc}              % винительный: задание на <бакалаврскую работу>
-{\fixme{бакалаврскую работу}}
+% Вид работы: bachelor (бакалавр) или master (магистр). От него зависят код вида
+% (ВКРБ / МД) и падежные формы «к выпускной квалификационной работе», «задание на
+% выпускную квалификационную работу» (таблица видов --- common/doctypes.tex).
+\newcommand{\workKind}{bachelor}
+% Если нужны другие формы, раскомментируйте и впишите свои:
+%\newcommand{\workTypeDatOverride}{выпускной квалификационной работе бакалавра}
+%\newcommand{\workTypeAccOverride}{выпускную квалификационную работу бакалавра}
 \newcommand{\workTitle}                % Тема работы
 {\fixme{Название выпускной квалификационной работы}}
 \newcommand{\workTitleEng}             % Тема работы на английском
 {\fixme{English title of the thesis}}
-\newcommand{\workCode}                 % Общий код работы (суффикс документа добавится сам: -81, -91, ...)
-{\fixme{БР–09.03.04–10.19-00–00}}
 \newcommand{\keywords}                 % Ключевые слова (метаданные PDF и аннотации)
 {\fixme{ключевое слово, ещё слово}}
+
+%%% Код работы: <вид>–<направление>–<кафедра>–<номер студента>–<год> %%%
+% Например, ВКРБ–09.03.04–10.19–05–26 (собирается сам из частей ниже и \workKind).
+\newcommand{\studentNumber}{\fixme{00}}     % номер студента (две цифры)
+\newcommand{\workYear}{\fixme{00}}          % год: две последние цифры (работу начинают и защищают в разные годы, поэтому сам год не подставляется)
+
+%%% Направление подготовки (обычно менять не нужно, кроме направления и профиля) %%%
+\newcommand{\directionCode}{\fixme{09.03.04}}                       % код направления
+\newcommand{\directionName}{\fixme{Программная инженерия}}          % название направления
+\newcommand{\programName}{\fixme{Название программы (профиля)}}     % программа (профиль)
+\newcommand{\facultyName}{Электроники и вычислительной техники}
+\newcommand{\departmentName}{Программное обеспечение автоматизированных систем}
+\newcommand{\departmentCode}{10.19}
+\newcommand{\cityName}{Волгоград}
 
 %%% Приказ об утверждении темы %%%
 \newcommand{\orderNumber}{\fixme{000--ст}}      % номер приказа
@@ -28,8 +43,7 @@
 \newcommand{\orderYear}{\the\year}              % год
 
 %%% Срок представления работы %%%
-\newcommand{\deadlineDay}{\fixme{01}}           % число
-\newcommand{\deadlineMonth}{\fixme{июня}}       % месяц словом, в родительном падеже
+\newcommand{\deadlineDate}{\fixme{ДД.ММ.ГГГГ}}  % одной строкой, например 08.06.2026
 
 %%% Студент %%%
 \newcommand{\studentGroup}{\fixme{ПРИН-000}}                    % Группа
@@ -38,60 +52,59 @@
 \newcommand{\studentShort}{\fixme{И.\,О.~Фамилия}}              % Инициалы и фамилия (для подписей)
 \newcommand{\studentFioEng}{\fixme{Name Surname}}               % ФИО латиницей
 
-%%% Научный руководитель %%%
+%%% Руководитель работы %%%
 \newcommand{\supervisorFio}{\fixme{Фамилия Имя Отчество}}       % ФИО полностью
 \newcommand{\supervisorFioShort}{\fixme{И.\,О.~Фамилия}}        % Инициалы и фамилия (для подписей)
-\newcommand{\supervisorRegalia}{\fixme{уч. степень, должность}} % Степень, звание, должность
+\newcommand{\supervisorRegalia}{}   % Степень, должность над подписью (необязательно; пусто --- строка не печатается)
 
 %%% Нормоконтролёр %%%
 \newcommand{\normControllerFio}{\fixme{Фамилия Имя Отчество}}
 \newcommand{\normControllerFioShort}{\fixme{И.\,О.~Фамилия}}
-\newcommand{\normControllerRegalia}{\fixme{должность}}
+\newcommand{\normControllerRegalia}{}   % необязательно, как у руководителя
 
 %%% Заведующий кафедрой %%%
 \newcommand{\headFio}{\fixme{Фамилия Имя Отчество}}
 \newcommand{\headFioShort}{\fixme{И.\,О.~Фамилия}}
 \newcommand{\headPost}{Зав. кафедрой ПОАС}
 
-%%% Факультет, кафедра, направление (обычно менять не нужно) %%%
-\newcommand{\facultyName}{Электроники и вычислительной техники}
-\newcommand{\departmentName}{Программное обеспечение автоматизированных систем}
-\newcommand{\departmentCode}{10.19}
-\newcommand{\directionName}{\fixme{09.03.04 Программная инженерия}}
-\newcommand{\cityName}{Волгоград}
+%%% Блок «Согласовано» на обложке ПЗ (представитель предприятия) %%%
+% yes --- печатать (пустые поля для подписи от руки), no --- не печатать
+\newcommand{\showAgreement}{yes}
 
 %%% Даты на бланках (титульные листы, листы утверждения) %%%
-% Дата в блоке «УТВЕРЖДАЮ» (подпись заведующего кафедрой)
+% Дата в блоке «УТВЕРЖДАЮ» (обложка ПЗ, титульные листы, листы утверждения)
 \newcommand{\approvalDay}{\fixme{01}}
 \newcommand{\approvalMonth}{\fixme{июня}}       % в родительном падеже
 \newcommand{\approvalYear}{\the\year}
+% Дата в блоке «Утверждаю» на задании (обычно другая --- дата выдачи задания)
+\newcommand{\taskApprovalDay}{\fixme{01}}
+\newcommand{\taskApprovalMonth}{\fixme{сентября}}
+\newcommand{\taskApprovalYear}{\the\year}
 % Дата подписи руководителя, нормоконтролёра и исполнителя на титульных листах
 \newcommand{\signDay}{\fixme{01}}
 \newcommand{\signMonth}{\fixme{июня}}           % в родительном падеже
 \newcommand{\signYear}{\the\year}
-% Год срока представления готовой работы (число и месяц заданы выше, в \deadlineDay и \deadlineMonth)
-\newcommand{\deadlineYear}{\the\year}
 
 %%% Обозначение листа утверждения (ТЗ и ТП): <\luCode> <код документа> <\luPart>-ЛУ %%%
 \newcommand{\luCode}{\fixme{А.В.00001-01}}
 \newcommand{\luPart}{\fixme{01-1}}
 
-%%% Задание на работу (второй лист титульника ПЗ) %%%
+%%% Задание на работу (второй лист обложки ПЗ) %%%
 \newcommand{\workInitialData}                   % Исходные данные для выполнения работы
 {\fixme{задание, выданное научным руководителем кафедры ПОАС, утверждённое приказом ректора университета}}
 % Содержание основной части пояснительной записки: по строке на каждый \titleitem
 \newcommand{\workContents}{%
   \titleitem{\fixme{Введение}}%
-  \titleitem{\fixme{Глава 1. Анализ предметной области}}%
-  \titleitem{\fixme{Глава 2. Проектирование системы}}%
-  \titleitem{\fixme{Глава 3. Реализация и тестирование}}%
+  \titleitem{\fixme{1 Анализ предметной области}}%
+  \titleitem{\fixme{2 Проектирование системы}}%
+  \titleitem{\fixme{3 Реализация и тестирование}}%
   \titleitem{\fixme{Заключение}}%
   \titleitem{\fixme{Список использованных источников}}%
   \titleitem{\fixme{Приложения}}%
 }
-% Перечень графического материала: по строке на каждый \titleitem
+% Перечень графического материала (слайды презентации): по строке на каждый \titleitem
 \newcommand{\workGraphics}{%
-  \titleitem{\fixme{Постановка задачи}}%
-  \titleitem{\fixme{Архитектура системы}}%
+  \titleitem{\fixme{Титульный слайд}}%
+  \titleitem{\fixme{Цель и задачи работы}}%
   \titleitem{\fixme{Результаты}}%
 }
