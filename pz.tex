@@ -21,7 +21,7 @@
 \DocInit                       % переименования разделов, справка в лог
 
 %%% Структура диссертации (ГОСТ Р 7.0.11-2011, 4)
-\include{PZ/title}           % Титульный лист
+\DocTitle{pz}                % Титульные листы: обложка, задание, титульный лист (common/titles.tex)
 \include{PZ/contents}        % Оглавление
 \ifnumequal{\value{contnumfig}}{1}{}{\counterwithout{figure}{chapter}}
 \ifnumequal{\value{contnumtab}}{1}{}{\counterwithout{table}{chapter}}
@@ -52,4 +52,5 @@
 
 \setcounter{totalappendix}{\value{chapter}} % Подсчёт количества приложений
 
+\DocFinish{pz}               % метка конца документа (для подсчёта листов)
 \end{document}

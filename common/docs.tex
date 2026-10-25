@@ -69,3 +69,52 @@
   \input{common/renames-doc}
   \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} tp=\DocLetter{tp} rd=\DocLetter{rd} ro=\DocLetter{ro} rsp=\DocLetter{rsp}}%
 }
+
+%%% Верхний колонтитул: код текущего документа по центру %%%
+% Номер страницы стоит внизу по центру. Используется в стиле plain (common/styles-doc.tex).
+\newcommand{\DocHeader}{\mdseries\rmfamily\DocCode{\CurrentDoc}}
+
+%%% Число листов документа #1: от метки первой страницы до метки последней %%%
+% Метки ставят \DocTitle (начало) и \DocFinish (конец). Значение появляется
+% после второго прогона latexmk, до этого выводится 0.
+% \getpagerefnumber (пакет refcount) --- номер страницы метки как число.
+\newcommand{\DocSheets}[1]{%
+  \ifcsname r@doc:#1:last\endcsname
+    \number\numexpr\getpagerefnumber{doc:#1:last}-\getpagerefnumber{doc:#1:first}+1\relax
+  \else
+    0%
+  \fi
+}
+% \DocFinish пишет метку конца прямо в .aux, а не через \label: \label, поставленная
+% на пустой последней странице (после \include или \clearpage), терялась, и в
+% «Листов» получался 0. После \clearpage счётчик page указывает на следующую
+% страницу, поэтому последняя страница документа --- page-1. Так же метка работает,
+% когда документ вложен в другой (приложение в ПЗ), где за ним идёт ещё текст.
+\makeatletter
+\newcommand{\DocFinish}[1]{%
+  \clearpage
+  \immediate\write\@auxout{\string\newlabel{doc:#1:last}{{}{\the\numexpr\value{page}-1\relax}{}{}{}}}%
+}
+\makeatother
+
+%%% Оглавление документа (так же, как в PZ/contents.tex) %%%
+\newcommand{\DocContents}{%
+  \ifdefmacro{\microtypesetup}{\microtypesetup{protrusion=false}}{}
+  \tableofcontents*
+  \addtocontents{toc}{\protect\tocheader}
+  \endTOCtrue
+  \ifdefmacro{\microtypesetup}{\microtypesetup{protrusion=true}}{}
+}
+
+%%% Отдельно собираемый документ: титульные листы, аннотация, оглавление, текст %%%
+% Текст лежит в папке документа: <ПАПКА>/abstract.tex (аннотация)
+% и <ПАПКА>/body.tex (подключает разделы).
+\newcommand{\DocStandalone}[1]{%
+  \DocTitle{#1}%
+  \input{\DocInfo{#1}{dir}/abstract}%
+  \clearpage
+  \DocContents
+  \clearpage
+  \input{\DocInfo{#1}{dir}/body}%
+  \DocFinish{#1}%
+}

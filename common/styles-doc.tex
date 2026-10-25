@@ -75,11 +75,12 @@
 \renewcommand*{\cftappendixname}{\appendixname\space} % Слово Приложение в оглавлении
 
 %%% Колонтитулы %%%
-% Порядковый номер страницы печатают на середине верхнего поля страницы (ГОСТ Р 7.0.11-2011, 5.3.8)
-\makeevenhead{plain}{}{\rmfamily\thepage}{}
-\makeoddhead{plain}{}{\rmfamily\thepage}{}
-\makeevenfoot{plain}{}{}{}
-\makeoddfoot{plain}{}{}{}
+% Колонтитулы по образцу ВКР кафедры: вверху по центру код документа комплекта
+% (\DocHeader, см. common/docs.tex), внизу по центру номер страницы
+\makeevenhead{plain}{}{\DocHeader}{}
+\makeoddhead{plain}{}{\DocHeader}{}
+\makeevenfoot{plain}{}{\rmfamily\thepage}{}
+\makeoddfoot{plain}{}{\rmfamily\thepage}{}
 \pagestyle{plain}
 
 %%% добавить Стр. над номерами страниц в оглавлении

@@ -59,3 +59,39 @@
 \newcommand{\departmentCode}{10.19}
 \newcommand{\directionName}{\fixme{09.03.04 Программная инженерия}}
 \newcommand{\cityName}{Волгоград}
+
+%%% Даты на бланках (титульные листы, листы утверждения) %%%
+% Дата в блоке «УТВЕРЖДАЮ» (подпись заведующего кафедрой)
+\newcommand{\approvalDay}{\fixme{01}}
+\newcommand{\approvalMonth}{\fixme{июня}}       % в родительном падеже
+\newcommand{\approvalYear}{\the\year}
+% Дата подписи руководителя, нормоконтролёра и исполнителя на титульных листах
+\newcommand{\signDay}{\fixme{01}}
+\newcommand{\signMonth}{\fixme{июня}}           % в родительном падеже
+\newcommand{\signYear}{\the\year}
+% Год срока представления готовой работы (число и месяц заданы выше, в \deadlineDay и \deadlineMonth)
+\newcommand{\deadlineYear}{\the\year}
+
+%%% Обозначение листа утверждения (ТЗ и ТП): <\luCode> <код документа> <\luPart>-ЛУ %%%
+\newcommand{\luCode}{\fixme{А.В.00001-01}}
+\newcommand{\luPart}{\fixme{01-1}}
+
+%%% Задание на работу (второй лист титульника ПЗ) %%%
+\newcommand{\workInitialData}                   % Исходные данные для выполнения работы
+{\fixme{задание, выданное научным руководителем кафедры ПОАС, утверждённое приказом ректора университета}}
+% Содержание основной части пояснительной записки: по строке на каждый \titleitem
+\newcommand{\workContents}{%
+  \titleitem{\fixme{Введение}}%
+  \titleitem{\fixme{Глава 1. Анализ предметной области}}%
+  \titleitem{\fixme{Глава 2. Проектирование системы}}%
+  \titleitem{\fixme{Глава 3. Реализация и тестирование}}%
+  \titleitem{\fixme{Заключение}}%
+  \titleitem{\fixme{Список использованных источников}}%
+  \titleitem{\fixme{Приложения}}%
+}
+% Перечень графического материала: по строке на каждый \titleitem
+\newcommand{\workGraphics}{%
+  \titleitem{\fixme{Постановка задачи}}%
+  \titleitem{\fixme{Архитектура системы}}%
+  \titleitem{\fixme{Результаты}}%
+}

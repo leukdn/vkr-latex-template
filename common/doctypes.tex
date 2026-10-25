@@ -24,7 +24,6 @@
   \csdef{doc@#1@inpz}{#7}%
   \ifblank{#8}{\csdef{doc@#1@inrd}{#7}}{\csdef{doc@#1@inrd}{#8}}% пусто --- как inpz
   \csdef{doc@#1@lu}{#9}%
-  \csdef{doc@#1@dir}{\MakeUppercase{#1}}%
 }
 
 %                  id   сокр.  название                        ЗАГЛАВНЫМИ                           код  sa    inpz  inrd  ЛУ
@@ -34,3 +33,11 @@
 \DefineDocType{rd} {РД} {Рабочая документация}                {РАБОЧАЯ ДОКУМЕНТАЦИЯ}                 {93} {Г}   {Г}   {}    {no}
 \DefineDocType{ro} {РО} {Руководство оператора}               {РУКОВОДСТВО ОПЕРАТОРА}                {34} {Г.1} {Г.1} {А}   {no}
 \DefineDocType{rsp}{РСП}{Руководство системного программиста} {РУКОВОДСТВО СИСТЕМНОГО ПРОГРАММИСТА} {32} {Г.2} {Г.2} {Б}   {no}
+
+% Папки с текстом документов (рядом с главными файлами)
+\csdef{doc@pz@dir}{PZ}
+\csdef{doc@tz@dir}{TZ}
+\csdef{doc@tp@dir}{TP}
+\csdef{doc@rd@dir}{RD}
+\csdef{doc@ro@dir}{RO}
+\csdef{doc@rsp@dir}{RSP}

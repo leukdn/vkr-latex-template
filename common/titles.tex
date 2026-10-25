@@ -1,0 +1,319 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% ТИТУЛЬНЫЕ ЛИСТЫ комплекта документов (системный файл, студент не трогает) %%%%
+%%%% Формы перенесены из шаблона кафедры (Title*.tex, TitleCommon.tex) на     %%%%
+%%%% обычный LaTeX: вместо ulem --- \underline и soul, вместо класса G2-105  %%%%
+%%%% --- общая преамбула. Все данные берутся из common/data.tex.             %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%% Элементы бланков %%%
+\newlength{\titlelen}   % вспомогательная длина (ширина подписей и полей)
+\newcounter{titleitemnum}
+
+% Шапка бланка (три строки, по центру)
+\newcommand{\TitleHeading}{%
+Министерство науки и высшего образования Российской Федерации\\
+Федеральное государственное бюджетное образовательное учреждение высшего образования\\
+Волгоградский государственный технический университет\\
+}
+
+% Поле с подписью: текст над линией, подпись в скобках под ней.
+% #1 --- ширина поля, #2 --- подпись под линией, #3 --- текст над линией.
+% (в ulem-версии это была формула $\underset{\text{(#2)}}{\uline{\makebox[#1]{#3}}}$)
+\newcommand{\TitleField}[3]{%
+  \parbox[t]{#1}{\centering\strut #3\\[-0.7ex]\rule{\linewidth}{0.4pt}\\[-0.8ex]{\footnotesize (#2)}}%
+}
+
+% То же, но ширина поля подгоняется под текст или подпись (что шире)
+\newcommand{\TitleFieldAuto}[2]{%
+  \settowidth{\titlelen}{#2}%
+  \ifdim\titlelen<4cm \setlength{\titlelen}{4cm}\fi
+  \TitleField{\titlelen}{#1}{#2}%
+}
+
+% Строка «подпись + подчёркнутый текст до конца строки» (короткие значения)
+\newcommand{\TitleLine}[2]{%
+  \noindent #1~\settowidth{\titlelen}{#1~}%
+  \underline{\makebox[\dimexpr\linewidth-\titlelen\relax][l]{#2}}\par
+}
+
+% То же для текста, который может занять несколько строк (тема, исходные данные).
+% Подчёркивание своё, без пакетов ulem и soul (soul теряет слова с кириллицей в XeLaTeX):
+%  1) подпись и текст верстаются в абзац внутри \vtop (бокс, у которого опорная
+%     точка --- базовая линия первой строки);
+%  2) число строк n = (высота + глубина бокса) / \baselineskip;
+%  3) под каждой строкой рисуется линия на всю ширину поля (у первой строки ---
+%     от конца подписи); линии лежат в боксе нулевой высоты и накладываются на текст.
+\newbox\titleulbox
+\newcount\titlenlines
+\newlength{\titleullabel}
+% Стопка линий для строк со второй: #1 --- сколько линий осталось нарисовать
+\newcommand{\TitleRulesRest}[1]{%
+  \ifnum#1>0
+    \hbox to \linewidth{\vrule width \linewidth height 0.4pt depth 0pt}%
+    \kern\dimexpr\baselineskip-0.4pt\relax
+    \expandafter\TitleRulesRest\expandafter{\number\numexpr#1-1\relax}%
+  \fi
+}
+\newcommand{\TitleLongLine}[2]{%
+  \par
+  \ifblank{#1}{\setlength{\titleullabel}{0pt}}{\settowidth{\titleullabel}{#1~}}%
+  \setbox\titleulbox\vtop{\hsize=\linewidth \parindent=0pt
+    \strut\ifblank{#1}{}{#1~}#2\strut\par}%
+  \titlenlines=\numexpr(\ht\titleulbox+\dp\titleulbox)/\baselineskip\relax
+  \ifnum\titlenlines<1 \titlenlines=1 \fi
+  \hbox{\box\titleulbox
+    \kern-\linewidth
+    \vbox to 0pt{\offinterlineskip
+      \kern1.8pt
+      \hbox to \linewidth{\kern\titleullabel
+        \vrule width \dimexpr\linewidth-\titleullabel\relax height 0.4pt depth 0pt}%
+      \kern\dimexpr\baselineskip-0.4pt\relax
+      \TitleRulesRest{\numexpr\titlenlines-1\relax}%
+      \vss}}%
+  \par
+}
+
+% Пустая линия на всю ширину (место для ручного заполнения)
+\newcommand{\TitleBlankLine}{\noindent\rule{\linewidth}{0.4pt}\par}
+
+% Строка консультанта (пустая, заполняется от руки)
+\newcommand{\TitleConsultant}{%
+  \noindent\TitleField{5.5cm}{краткое наименование раздела}{}\hfill
+  \TitleField{5cm}{подпись и дата подписания}{}\hfill
+  \TitleField{4cm}{инициалы и фамилия}{}\par
+}
+
+% Списки в задании на работу: пункты с подчёркиванием на всю ширину
+\newenvironment{titlelist}
+  {\begin{list}{}{\setlength{\leftmargin}{0pt}\setlength{\labelwidth}{0pt}%
+    \setlength{\labelsep}{0pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}\small}
+  {\end{list}}
+\newenvironment{titlenumlist}
+  {\begin{list}{\arabic{titleitemnum}}{\usecounter{titleitemnum}%
+    \setlength{\leftmargin}{1.5em}\setlength{\labelwidth}{1.5em}%
+    \setlength{\labelsep}{0.4em}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}\small}
+  {\end{list}}
+\newcommand{\titleitem}[1]{\item\leavevmode\underline{\hbox to \linewidth{#1\hfill}}}
+
+%%% Даты и подписи (даты берутся из common/data.tex) %%%
+\newcommand{\TitleApprovalDate}{<<\approvalDay>> \approvalMonth\ \approvalYear~г.}
+\newcommand{\TitleSignDate}{<<\signDay>> \signMonth\ \signYear~г.}
+
+% Блок «УТВЕРЖДАЮ» (заведующий кафедрой)
+\newcommand{\TitleApproval}{%
+  \begin{minipage}[c]{18em}
+  \begin{flushright}
+  УТВЕРЖДАЮ\\
+  \headPost\\
+  \makebox[3.5cm]{\hrulefill}~\headFioShort\\
+  \TitleApprovalDate
+  \end{flushright}
+  \end{minipage}%
+}
+
+% Блок подписи научного руководителя
+\newcommand{\TitleDirector}{%
+  \begin{minipage}[c]{15em}
+  Научный руководитель\\
+  \supervisorRegalia\\
+  \makebox[3.5cm]{\hrulefill}~\supervisorFioShort\\
+  \TitleSignDate
+  \end{minipage}%
+}
+
+% Блок подписи нормоконтролёра
+\newcommand{\TitleNormController}{%
+  \begin{minipage}[c]{15em}
+  Нормоконтролёр\\
+  \normControllerRegalia\\
+  \makebox[3.5cm]{\hrulefill}~\normControllerFioShort\\
+  \TitleSignDate
+  \end{minipage}%
+}
+
+% Блок подписи исполнителя (студента)
+\newcommand{\TitleImplementer}{%
+  \begin{minipage}[c]{15em}
+  Исполнитель\\
+  студент группы~\studentGroup\\
+  \makebox[3.5cm]{\hrulefill}~\studentShort\\
+  \TitleSignDate
+  \end{minipage}%
+}
+
+% Низ титульного листа: город и год
+\newcommand{\TitleCityYear}{\begin{center}\cityName,~\the\year\end{center}}
+
+%%% Титульный лист документа комплекта: ТЗ, ТП, РД, РО, РСП (#1 --- id документа) %%%
+\newcommand{\TitleStandard}[1]{%
+  \thispagestyle{empty}%
+  \begin{center}
+  \TitleHeading
+  Кафедра <<\departmentName>>\\
+  \end{center}
+  \vspace{\fill}
+  \hfill\TitleApproval
+  \vspace{8mm}
+  \begin{center}
+  \workTitle\\
+  \vspace{\fill}
+  \DocInfo{#1}{caps}\\
+  \vspace{8mm}
+  \DocCode{#1}\\
+  \vspace{8mm}
+  Листов \DocSheets{#1}\\
+  \vspace{8mm}
+  \end{center}
+  \begin{flushright}
+  \TitleDirector
+  \end{flushright}
+  \vspace{8mm}
+  \begin{flushleft}
+  \TitleNormController
+  \hfill
+  \TitleImplementer
+  \end{flushleft}
+  \vspace{\fill}
+  \TitleCityYear
+}
+
+%%% Лист утверждения (ТЗ и ТП) %%%
+\newcommand{\TitleApprovalSheet}[1]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \hfill\TitleApproval
+  \vspace{\fill}
+  \vspace{\fill}
+  \vspace{\fill}
+  \begin{center}
+  \workTitle\\
+  \vspace{8mm}
+  ЛИСТ УТВЕРЖДЕНИЯ\\
+  \luCode~\DocInfo{#1}{suffix}~\luPart-ЛУ\\
+  Листов 1\\
+  \vspace{\fill}
+  \end{center}
+  \begin{flushright}
+  \TitleDirector
+  \vfill
+  \TitleImplementer
+  \end{flushright}
+  \vspace{\fill}
+  \TitleCityYear
+}
+
+%%% Титульные листы пояснительной записки: обложка, задание, титульный лист %%%
+\newcommand{\TitlePZ}{%
+  % --- Лист 1: обложка ---
+  \thispagestyle{empty}%
+  \begin{center}
+  \TitleHeading
+  \end{center}
+  \TitleLine{Факультет}{\facultyName}
+  \TitleLine{Кафедра}{\departmentName}
+  \vfill
+  \hfill\TitleApproval
+  \vfill
+  \begin{center}
+  ПОЯСНИТЕЛЬНАЯ ЗАПИСКА
+  \end{center}
+  \noindent к~\TitleField{26em}{наименование вида работы}{\workTypeDat}
+  \hfill
+  на тему\par
+  \TitleLongLine{}{\workTitle}
+  \medskip
+  \noindent Автор~\TitleField{6cm}{подпись и дата подписания}{}
+  \hfill
+  \TitleField{8cm}{фамилия, имя, отчество}{\studentFio}\par
+  \noindent Обозначение~\TitleFieldAuto{код документа}{\workCode}\par
+  \noindent Группа~\TitleField{3cm}{шифр группы}{\studentGroup}\par
+  \noindent Направление~\TitleField{25.9em}{код по ОКСО, наименование направления, программы}{\directionName}\par
+  \TitleBlankLine
+  \medskip
+  \noindent Руководитель работы~\TitleField{6cm}{подпись и дата подписания}{}
+  \hfill
+  \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
+  \medskip
+  \noindent Консультанты по разделам:\par
+  \TitleConsultant
+  \TitleConsultant
+  \vfill
+  \noindent Нормоконтролёр~\TitleField{6cm}{подпись и дата подписания}{}
+  \hfill
+  \TitleField{5cm}{инициалы и фамилия}{\normControllerFioShort}\par
+  \vfill
+  \TitleCityYear
+  % --- Лист 2: задание на работу (двусторонний лист, считается за одну страницу) ---
+  \clearpage
+  \thispagestyle{empty}%
+  \begin{center}
+  \TitleHeading
+  \end{center}
+  \TitleLine{Кафедра}{\departmentName}
+  \vfill
+  \hfill\TitleApproval
+  \vfill
+  \noindent Задание на~\TitleField{26.9em}{наименование вида работы}{\workTypeAcc}\par
+  \noindent Студент~\TitleField{28em}{фамилия, имя, отчество}{\studentFio}\par
+  \noindent Код кафедры~\underline{\makebox[4cm]{\departmentCode}}
+  \hfill
+  Группа~\underline{\makebox[4cm]{\studentGroup}}\par
+  \medskip
+  \TitleLongLine{Тема}{\workTitle}
+  \medskip
+  \noindent Утверждена приказом по университету от
+  <<\underline{\makebox[0.5cm]{\orderDay}}>>
+  \underline{\makebox[1.8cm]{\orderMonth}}
+  \underline{\makebox[1.2cm]{\orderYear}}
+  №\underline{\makebox[2cm]{\orderNumber}}\par
+  \noindent Срок представления готовой работы
+  <<\underline{\makebox[0.5cm]{\deadlineDay}}>>
+  \underline{\makebox[2cm]{\deadlineMonth}}
+  \underline{\makebox[1.2cm]{\deadlineYear}}
+  \TitleField{35mm}{подпись студента}{}\par
+  \medskip
+  \noindent Исходные данные для выполнения работы\par
+  \TitleLongLine{}{\workInitialData}
+  % Оборот листа
+  \clearpage
+  \thispagestyle{empty}%
+  \noindent Содержание основной части пояснительной записки
+  \begin{titlelist}\workContents\end{titlelist}
+  \medskip
+  \noindent Перечень графического материала
+  \begin{titlenumlist}\workGraphics\end{titlenumlist}
+  \vfill
+  \noindent Руководитель работы~\TitleField{6cm}{подпись и дата подписания}{}
+  \hfill
+  \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
+  \medskip
+  \noindent Консультанты по разделам:\par
+  \TitleConsultant
+  % Двусторонний лист --- одна страница в нумерации
+  \addtocounter{page}{-1}
+  % --- Лист 3: титульный лист пояснительной записки ---
+  \clearpage
+  \TitleStandard{pz}%
+}
+
+%%% Титульные листы документа #1 (id из common/doctypes.tex) %%%
+% Вызывается в начале документа. Ставит метку первой страницы документа
+% (по ней считается «Листов N»).
+\newcommand{\DocTitle}[1]{%
+  \clearpage
+  \phantomsection\label{doc:#1:first}%
+  % Бланки верстаются одинарным интервалом (в тексте --- полуторный), иначе
+  % обложка ПЗ не помещается на лист. \begingroup...\endgroup --- изменение действует
+  % только внутри, дальше интервал возвращается к полуторному.
+  \begingroup
+  \SingleSpacing\selectfont
+  \ifstrequal{#1}{pz}%
+    {\TitlePZ}%
+    {\TitleStandard{#1}%
+     \ifcsstring{doc@#1@lu}{yes}{\TitleApprovalSheet{#1}}{}}%
+  \clearpage
+  \endgroup
+}
