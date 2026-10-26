@@ -84,3 +84,21 @@
                                   %       заново из tikz
 }{}
 \makeatother
+
+%%% Как считать «Листов» (по умолчанию --- как в образце ВКР) %%%
+% Это настройки кафедры, студент их не меняет.
+\makeatletter
+\@ifundefined{c@taskSheetPages}{
+  \newcounter{taskSheetPages}
+  \setcounter{taskSheetPages}{2}  % сколько страниц занимает двусторонний лист задания ПЗ:
+                                  % 2 --- обе стороны идут в сквозной нумерации и в
+                                  %       «Листов» (как в образце);
+                                  % 1 --- лист задания считается за одну страницу
+}{}
+\@ifundefined{c@luinsheets}{
+  \newcounter{luinsheets}
+  \setcounter{luinsheets}{1}      % входит ли лист утверждения (ТЗ, ТП) в «Листов N»:
+                                  % 1 --- входит (как в образце);
+                                  % 0 --- не входит
+}{}
+\makeatother

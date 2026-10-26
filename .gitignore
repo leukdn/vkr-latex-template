@@ -25,3 +25,4 @@
 
 # Локальные настройки Claude Code
 /.claude/
+*.xdv

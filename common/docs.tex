@@ -64,17 +64,41 @@
   \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} tp=\DocLetter{tp} rd=\DocLetter{rd} ro=\DocLetter{ro} rsp=\DocLetter{rsp}}%
 }
 
-%%% Верхний колонтитул: код текущего документа по центру %%%
+%%% Верхний колонтитул: код документа, которому принадлежит страница %%%
 % Номер страницы стоит внизу по центру. Используется в стиле plain (common/styles-doc.tex).
-\newcommand{\DocHeader}{\mdseries\rmfamily\DocCode{\CurrentDoc}}
+% Как это работает. \marks --- команда e-TeX: «положить метку класса docmarks на
+% эту страницу». \DocSetMark{id} ставят \DocTitle (начало документа) и, при вложении,
+% возврат в документ-родитель. Колонтитул читает \firstmarks --- первую метку на
+% странице (если меток нет --- последнюю с прошлых страниц). Поэтому код меняется
+% ровно на странице, где начался другой документ, даже если он вложен в ПЗ.
+% \newmarks заводит класс меток; \@empty --- пустой макрос (нужен \makeatletter).
+\makeatletter
+\newmarks\docmarks
+\newcommand{\DocSetMark}[1]{\marks\docmarks{#1}}
+\newcommand{\DocHeader}{\mdseries\rmfamily
+  \edef\kit@hdrdoc{\firstmarks\docmarks}%
+  \ifx\kit@hdrdoc\@empty\DocCode{\CurrentDoc}\else\DocCode{\kit@hdrdoc}\fi}
+\makeatother
 
 %%% Число листов документа #1: от метки первой страницы до метки последней %%%
 % Метки ставят \DocTitle (начало) и \DocFinish (конец). Значение появляется
 % после второго прогона latexmk, до этого выводится 0.
+% Лист утверждения (ТЗ, ТП) входит в число листов при счётчике luinsheets = 1 (как в
+% образце), при 0 --- вычитается. Двусторонний лист задания ПЗ считается по
+% счётчику taskSheetPages (common/titles.tex). Оба переключателя --- в common/setup.tex.
+% \ifnumequal{\value{счётчик}}{число} --- сравнение значения счётчика (etoolbox).
 % \getpagerefnumber (пакет refcount) --- номер страницы метки как число.
+% \KitLUSub{id} даёт 1, если лист утверждения надо вычесть, иначе 0. Условия здесь
+% «классические» (\ifnum, \ifx), потому что \number\numexpr раскрывает всё внутри себя,
+% а условия etoolbox с фигурными скобками для этого не годятся.
+\makeatletter
+\def\kit@yes{yes}
+\newcommand{\KitLUSub}[1]{%
+  \ifnum\value{luinsheets}=0 \expandafter\ifx\csname doc@#1@lu\endcsname\kit@yes 1\else0\fi\else0\fi}
+\makeatother
 \newcommand{\DocSheets}[1]{%
   \ifcsname r@doc:#1:last\endcsname
-    \number\numexpr\getpagerefnumber{doc:#1:last}-\getpagerefnumber{doc:#1:first}+1\relax
+    \number\numexpr\getpagerefnumber{doc:#1:last}-\getpagerefnumber{doc:#1:first}+1-\KitLUSub{#1}\relax
   \else
     0%
   \fi
@@ -85,11 +109,37 @@
 % страницу, поэтому последняя страница документа --- page-1. Так же метка работает,
 % когда документ вложен в другой (приложение в ПЗ), где за ним идёт ещё текст.
 \makeatletter
+\newcommand{\KitWriteCount}[2]{%
+  \immediate\write\@auxout{\string\csgdef{doc@#1@n#2}{\csuse{kit@n#2@#1}}}}
 \newcommand{\DocFinish}[1]{%
   \clearpage
   \immediate\write\@auxout{\string\newlabel{doc:#1:last}{{}{\the\numexpr\value{page}-1\relax}{}{}{}}}%
+  % Итоги для аннотации: сколько рисунков, таблиц и приложений в документе
+  \KitWriteCount{#1}{fig}\KitWriteCount{#1}{tab}\KitWriteCount{#1}{app}%
 }
 \makeatother
+
+%%% Подсчёт рисунков, таблиц и приложений документа (для аннотации) %%%
+% Каждое окружение figure/table и каждый \dappendix увеличивает счётчик ТЕКУЩЕГО
+% документа (\CurrentDoc), поэтому у ТЗ, вложенного в ПЗ, свои числа. \DocFinish
+% пишет итог в .aux командой \csgdef (читается на следующем прогоне), а
+% \DocCount{id}{fig|tab|app} его достаёт; пока итога нет (первый прогон) --- 0.
+% \csxdef --- глобальное присваивание с раскрытием значения; \numexpr --- арифметика.
+% Считаются плавающие figure и table (в т.ч. со звёздочкой); longtable не считается.
+\newcommand{\KitInitCount}[1]{%
+  \csgdef{kit@nfig@#1}{0}\csgdef{kit@ntab@#1}{0}\csgdef{kit@napp@#1}{0}}
+\newcommand{\KitBump}[1]{%
+  \csxdef{kit@n#1@\CurrentDoc}{\number\numexpr\csuse{kit@n#1@\CurrentDoc}+1\relax}}
+\AtBeginEnvironment{figure}{\KitBump{fig}}
+\AtBeginEnvironment{figure*}{\KitBump{fig}}
+\AtBeginEnvironment{table}{\KitBump{tab}}
+\AtBeginEnvironment{table*}{\KitBump{tab}}
+\newcommand{\DocCount}[2]{\ifcsname doc@#1@n#2\endcsname\csuse{doc@#1@n#2}\else0\fi}
+% Строка «страниц --- N, рисунков --- M, ...» для аннотации (нулевые пункты не выводятся)
+\newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~---~\DocCount{#1}{#2}\fi}
+\newcommand{\DocStats}[1]{%
+  страниц~---~\DocSheets{#1}%
+  \KitStatItem{#1}{fig}{рисунков}\KitStatItem{#1}{tab}{таблиц}\KitStatItem{#1}{app}{приложений}}
 
 %%% Оглавление документа (так же, как в PZ/contents.tex) %%%
 \newcommand{\DocContents}{%
@@ -124,7 +174,7 @@
 \renewcommand{\thedapp}{\DocLetter{\CurrentDoc}.\arabic{dapp}}
 \newcommand{\dappendix}[1]{%
   \clearpage
-  \refstepcounter{dapp}%
+  \refstepcounter{dapp}\KitBump{app}%
   \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
   \renewcommand{\thefigure}{\thedapp.\arabic{figure}}%
   \renewcommand{\thetable}{\thedapp.\arabic{table}}%
