@@ -1,0 +1,80 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% СОСТАВ КОМПЛЕКТА: приложения ПЗ и буквы приложений (системный файл)   %%%%
+%%%% Подключается ДО common/data.tex, чтобы команды \PZAppendices и         %%%%
+%%%% \DocChildren можно было вызывать в данных студента.                    %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \makeatletter разрешает символ @ в именах команд (нужно для внутренних команд).
+\makeatletter
+
+%%% Буквы приложений по номеру позиции (ГОСТ 2.105: без Ё, З, Й, О, Ч, Ь, Ы, Ъ) %%%
+\csdef{kit@L@1}{А}   \csdef{kit@L@2}{Б}   \csdef{kit@L@3}{В}   \csdef{kit@L@4}{Г}
+\csdef{kit@L@5}{Д}   \csdef{kit@L@6}{Е}   \csdef{kit@L@7}{Ж}   \csdef{kit@L@8}{И}
+\csdef{kit@L@9}{К}   \csdef{kit@L@10}{Л}  \csdef{kit@L@11}{М}  \csdef{kit@L@12}{Н}
+\csdef{kit@L@13}{П}  \csdef{kit@L@14}{Р}  \csdef{kit@L@15}{С}  \csdef{kit@L@16}{Т}
+\csdef{kit@L@17}{У}  \csdef{kit@L@18}{Ф}  \csdef{kit@L@19}{Х}  \csdef{kit@L@20}{Ц}
+\csdef{kit@L@21}{Ш}  \csdef{kit@L@22}{Щ}  \csdef{kit@L@23}{Э}  \csdef{kit@L@24}{Ю}
+\csdef{kit@L@25}{Я}
+% Буква по номеру: \KitLetter{2} --- Б. \csname имя\endcsname --- команда по имени.
+\newcommand{\KitLetter}[1]{\csname kit@L@#1\endcsname}
+
+\newcounter{kitpos}     % номер текущей позиции при разборе списка
+
+%%% Приложения пояснительной записки по порядку %%%
+% \PZAppendices{antiplagiat, tz, rsp, listings}
+% Элементы списка:
+%   antiplagiat --- справка о проверке на заимствования (файл PZ/antiplagiat.pdf,
+%                   если его нет --- страница-заглушка);
+%   tz, tp, rd, ro, rsp --- документы комплекта (с титульными листами и текстом);
+%   любое другое имя (например, listings) --- обычное приложение студента:
+%                   файл PZ/<имя>.tex с текстом приложения.
+% Буквы назначаются по порядку: А, Б, В, ...
+% \kit@pzlist хранит сам список (его читает вложение приложений в ПЗ);
+% \csedef --- присвоить команде значение, раскрыв его (\thekitpos становится числом);
+% \forcsvlist --- команда etoolbox: вызывает обработчик для каждого элемента списка.
+\newcommand{\kit@pzlist}{}
+\newcommand{\kit@regpos}[1]{\stepcounter{kitpos}\csedef{kit@pos@#1}{\thekitpos}}
+\newcommand{\PZAppendices}[1]{%
+  \renewcommand{\kit@pzlist}{#1}%
+  \setcounter{kitpos}{0}%
+  \forcsvlist{\kit@regpos}{#1}%
+}
+
+%%% Приложения документа-родителя: \DocChildren{rd}{ro, rsp} %%%
+% Нужно, если РД входит в комплект и в нём РО и РСП оформляются своими
+% приложениями. В ПЗ они получат буквы вида Г.1, Г.2 (Г --- буква РД), а в
+% отдельно собираемом РД --- А, Б.
+\newcommand{\kit@parent}{}
+\newcommand{\kit@regchild}[1]{%
+  \stepcounter{kitpos}%
+  \csedef{kit@cpos@#1}{\thekitpos}%
+  \csedef{kit@parent@#1}{\kit@parent}%
+}
+\newcommand{\DocChildren}[2]{%
+  \setcounter{kitpos}{0}%
+  \renewcommand{\kit@parent}{#1}%
+  \forcsvlist{\kit@regchild}{#2}%
+}
+
+%%% Буква приложения для документа #1 с учётом состава комплекта %%%
+%  - документ собирается отдельно (он главный) или лежит прямо в списке
+%    \PZAppendices --- буква по порядку в списке (нет в списке --- А);
+%  - документ задан как приложение документа-родителя (\DocChildren): если
+%    главный документ --- сам родитель, то А, Б, ...; иначе <буква родителя>.<номер>.
+% \ifcsname ... \endcsname --- «существует ли команда с таким именем»: раскрываемая
+% проверка, поэтому \DocLetter можно использовать в \typeout и в номерах рисунков.
+\newcommand{\DocLetter}[1]{%
+  \ifcsname kit@parent@#1\endcsname
+    \ifcsname doc@isroot@\csname kit@parent@#1\endcsname\endcsname
+      \KitLetter{\csname kit@cpos@#1\endcsname}%
+    \else
+      \ifcsname kit@pos@\csname kit@parent@#1\endcsname\endcsname
+        \DocLetter{\csname kit@parent@#1\endcsname}.\csname kit@cpos@#1\endcsname
+      \else
+        \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
+      \fi
+    \fi
+  \else
+    \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
+  \fi
+}
+\makeatother

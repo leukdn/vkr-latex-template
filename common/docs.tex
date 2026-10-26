@@ -39,23 +39,7 @@
   \docembeddedfalse
 }
 
-%%% Буква приложения для документа #1 с учётом того, что собирается %%%
-% Отдельная сборка (документ = главный) --- поле sa;
-% иначе поле in<главный документ> (inpz или inrd); если такого поля у документа
-% нет --- inpz. Пустое inrd в справочнике уже заменено на inpz.
-% \ifcsname имя\endcsname --- «существует ли команда с таким именем»; такая
-% проверка раскрываемая, поэтому \DocLetter можно использовать в \typeout и т.п.
-\newcommand{\DocLetter}[1]{%
-  \ifcsname doc@isroot@#1\endcsname
-    \DocInfo{#1}{sa}%
-  \else
-    \ifcsname doc@#1@in\DocRoot\endcsname
-      \csname doc@#1@in\DocRoot\endcsname
-    \else
-      \DocInfo{#1}{inpz}%
-    \fi
-  \fi
-}
+%%% Буква приложения документа --- \DocLetter, см. common/kit.tex %%%
 
 %%% Заголовки текста документа, не зависящие от вложения %%%
 % В тексте документов (TZ/, TP/, ...) пишите \dchapter, \dsection, \dsubsection
@@ -127,4 +111,26 @@
   \clearpage
   \input{\DocInfo{#1}{dir}/body}%
   \DocFinish{#1}%
+}
+
+%%% Собственные приложения документа: \dappendix{Название} %%%
+% В ТЗ, ТП, РСП есть свои приложения (в образце ТЗ --- «Приложение Б.1», «Б.2», ...).
+% Здесь Б --- буква документа в комплекте (\DocLetter), 1 --- номер приложения.
+% Рисунки, таблицы и формулы внутри нумеруются с этим префиксом: Рисунок Б.1.1,
+% Таблица Б.1.2. Счётчики рисунков, таблиц и формул в начале приложения обнуляются.
+% \refstepcounter --- увеличить счётчик так, чтобы на приложение можно было ссылаться
+% через \label/\ref; \addcontentsline --- добавить строку в оглавление.
+\newcounter{dapp}
+\renewcommand{\thedapp}{\DocLetter{\CurrentDoc}.\arabic{dapp}}
+\newcommand{\dappendix}[1]{%
+  \clearpage
+  \refstepcounter{dapp}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{\thedapp.\arabic{figure}}%
+  \renewcommand{\thetable}{\thedapp.\arabic{table}}%
+  \renewcommand{\theequation}{\thedapp.\arabic{equation}}%
+  \addcontentsline{toc}{chapter}{Приложение~\thedapp\ --- #1}%
+  \begin{center}
+  {\basegostsectionfont Приложение~\thedapp\ #1\par}
+  \end{center}%
 }
