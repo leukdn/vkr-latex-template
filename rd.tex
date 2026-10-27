@@ -1,12 +1,5 @@
-\RequirePackage[l2tabu,orthodox]{nag} % В логе будут рекомендации по правильному использованию пакетов
-% Главный файл документа: RD. Собирается отдельно, начинается с титульного листа.
-% Формат А4, 14pt (ГОСТ Р 7.0.11-2011, 5.3.6)
-\documentclass[a4paper,14pt,oneside,openany]{memoir}
-
-\input{common/preamble}         % общая преамбула и данные студента (common/data.tex)
-\DocSetRoot{rd}                 % главный документ сборки
+\documentclass[rd]{vkr}  % Рабочая документация (класс: sys/vkr.cls)
 
 \begin{document}
-\DocInit                        % переименования разделов, справка в лог
 \DocStandalone{rd}              % титул, аннотация, оглавление, текст (папка RD/)
 \end{document}
