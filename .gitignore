@@ -26,3 +26,4 @@
 # Локальные настройки Claude Code
 /.claude/
 *.xdv
+sys/fonts/*.ttf

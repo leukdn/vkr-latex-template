@@ -47,13 +47,7 @@
                               % 1 --- показывать пометки
 }{}
 
-%%% Использование в xelatex и lualatex семейств шрифтов %%%
-\@ifundefined{c@fontfamily}{
-  \newcounter{fontfamily}
-  \setcounter{fontfamily}{1}  % 0 --- CMU семейство. Используется как fallback;
-                              % 1 --- Шрифты от MS (Times New Roman и компания)
-                              % 2 --- Семейство Liberation
-}{}
+% Выбор шрифта (Times New Roman и запасные) --- в разделе «ШРИФТЫ» ниже.
 
 %%% Библиография %%%
 \@ifundefined{c@bibliosel}{
@@ -556,81 +550,82 @@
   \fi}
 
 
-%%%% ===== БЫВШИЙ common/fonts.tex ===== %%%%
-%%% Кодировки и шрифты %%%
+%%%% ===== ШРИФТЫ ===== %%%%
+% Основной шрифт --- Times New Roman (ГОСТ). Если его нет, сборка НЕ падает, а
+% берёт следующий по списку:
+%   files   --- файлы Times New Roman в папке sys/fonts/ (times.ttf, timesbd.ttf,
+%               timesi.ttf, timesbi.ttf; к ним по желанию cour*.ttf --- Courier New);
+%   system  --- Times New Roman, установленный в системе (Windows, macOS);
+%   tempora --- Tempora (входит в TeX Live и Overleaf), по виду близка к Times;
+%   cmu     --- Computer Modern Unicode: последний вариант, всегда есть в TeX Live.
+% Какой шрифт выбран, пишется в .log строкой «Шрифт ВКР: ...».
+% \IfFileExists{файл}{да}{нет} проверяет, есть ли файл (путь от корня проекта).
+% \IfFontExistsTF{название}{да}{нет} (пакет fontspec) проверяет, найден ли шрифт.
 \ifxetexorluatex
     % Язык по-умолчанию русский с поддержкой приятных команд пакета babel
     \setmainlanguage[babelshorthands=true]{russian}
     % Дополнительный язык = английский (в американской вариации по-умолчанию)
     \setotherlanguage{english}
 
-    % Проверка существования шрифтов. Недоступна в pdflatex
-    \ifnumequal{\value{fontfamily}}{1}{
-        \IfFontExistsTF{Times New Roman}{}{\setcounter{fontfamily}{0}}
-    }{}
-    \ifnumequal{\value{fontfamily}}{2}{
-        \IfFontExistsTF{LiberationSerif}{}{\setcounter{fontfamily}{0}}
-    }{}
+    \newcommand{\vkr@font}{cmu}
+    \newcommand{\vkr@monofont}{cmu}
+    \IfFontExistsTF{Tempora}{\renewcommand{\vkr@font}{tempora}}{}
+    \IfFontExistsTF{Times New Roman}{\renewcommand{\vkr@font}{system}}{}
+    \IfFileExists{sys/fonts/times.ttf}{%
+      \IfFileExists{sys/fonts/timesbd.ttf}{%
+        \IfFileExists{sys/fonts/timesi.ttf}{%
+          \IfFileExists{sys/fonts/timesbi.ttf}{\renewcommand{\vkr@font}{files}}{}}{}}{}}{}
+    % Моноширинный шрифт (листинги): Courier New из файлов, из системы или CMU Typewriter
+    \IfFontExistsTF{Courier New}{\renewcommand{\vkr@monofont}{system}}{}
+    \IfFileExists{sys/fonts/cour.ttf}{%
+      \IfFileExists{sys/fonts/courbd.ttf}{%
+        \IfFileExists{sys/fonts/couri.ttf}{%
+          \IfFileExists{sys/fonts/courbi.ttf}{\renewcommand{\vkr@monofont}{files}}{}}{}}{}}{}
+    \ClassInfo{vkr}{Шрифт ВКР: основной = \vkr@font, моноширинный = \vkr@monofont}
+    \typeout{Шрифт ВКР: основной = \vkr@font, моноширинный = \vkr@monofont}
 
-    \ifnumequal{\value{fontfamily}}{0}{% Семейство шрифтов CMU. Используется как fallback
-        \setmonofont[
-          BoldFont={cmuntb.otf},
-          ItalicFont={cmunit.otf},
-          BoldItalicFont={cmuntx.otf}
-        ]{cmuntt.otf} % {CMU Typewriter Text} % моноширинный шрифт
-        \newfontfamily\cyrillicfonttt[
-          BoldFont={cmuntb.otf},
-          ItalicFont={cmunit.otf},
-          BoldItalicFont={cmuntx.otf}
-        ]{cmuntt.otf} % {CMU Typewriter Text} % моноширинный шрифт для кириллицы
-        \defaultfontfeatures{Ligatures=TeX}   % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
-        \setmainfont[
-          SlantedFont={cmunsl.otf},
-          BoldSlantedFont={cmunbl.otf},
-          BoldFont={cmunbx.otf},
-          ItalicFont={cmunti.otf},
-          BoldItalicFont={cmunbi.otf}
-        ]{cmunrm.otf} % {CMU Serif}           % Шрифт с засечками
-        \newfontfamily\cyrillicfont[
-          SlantedFont={cmunsl.otf},
-          BoldSlantedFont={cmunbl.otf},
-          BoldFont={cmunbx.otf},
-          ItalicFont={cmunti.otf},
-          BoldItalicFont={cmunbi.otf}
-        ]{cmunrm.otf}   % {CMU Serif}         % Шрифт с засечками для кириллицы
-        \setsansfont[
-          BoldFont={cmunsx.otf},
-          ItalicFont={cmunsi.otf},
-          BoldItalicFont={cmunso.otf}
-        ]{cmunss.otf} % {CMU Sans Serif}      % Шрифт без засечек
-        \newfontfamily\cyrillicfontsf[
-          BoldFont={cmunsx.otf},
-          ItalicFont={cmunsi.otf},
-          BoldItalicFont={cmunso.otf}
-        ]{cmunss.otf} % {CMU Sans Serif}      % Шрифт без засечек для кириллицы
-    }
+    % Как подключается каждый вариант. \expandafter\newcommand\csname имя\endcsname
+    % создаёт команду с именем, склеенным из частей; потом нужная вызывается по
+    % значению \vkr@font / \vkr@monofont. \cyrillicfont... --- шрифты для кириллицы
+    % (их использует polyglossia).
+    % CMU Sans (запасной шрифт без засечек) нужен всем вариантам, кроме system.
+    \newcommand{\vkr@sans@cmu}{%
+      \setsansfont[BoldFont={cmunsx.otf},ItalicFont={cmunsi.otf},BoldItalicFont={cmunso.otf}]{cmunss.otf}%
+      \newfontfamily\cyrillicfontsf[BoldFont={cmunsx.otf},ItalicFont={cmunsi.otf},BoldItalicFont={cmunso.otf}]{cmunss.otf}}
+    % --- моноширинный ---
+    \expandafter\newcommand\csname vkr@setmono@files\endcsname{%
+      \setmonofont[Path=sys/fonts/,BoldFont=courbd.ttf,ItalicFont=couri.ttf,BoldItalicFont=courbi.ttf]{cour.ttf}%
+      \newfontfamily\cyrillicfonttt[Path=sys/fonts/,BoldFont=courbd.ttf,ItalicFont=couri.ttf,BoldItalicFont=courbi.ttf]{cour.ttf}}
+    \expandafter\newcommand\csname vkr@setmono@system\endcsname{%
+      \setmonofont{Courier New}%
+      \newfontfamily\cyrillicfonttt{Courier New}}
+    \expandafter\newcommand\csname vkr@setmono@cmu\endcsname{%
+      \setmonofont[BoldFont={cmuntb.otf},ItalicFont={cmunit.otf},BoldItalicFont={cmuntx.otf}]{cmuntt.otf}%
+      \newfontfamily\cyrillicfonttt[BoldFont={cmuntb.otf},ItalicFont={cmunit.otf},BoldItalicFont={cmuntx.otf}]{cmuntt.otf}}
+    % --- с засечками (основной) ---
+    \expandafter\newcommand\csname vkr@setmain@files\endcsname{%
+      \setmainfont[Path=sys/fonts/,BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]{times.ttf}%
+      \newfontfamily\cyrillicfont[Path=sys/fonts/,BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]{times.ttf}%
+      \vkr@sans@cmu}
+    \expandafter\newcommand\csname vkr@setmain@system\endcsname{%
+      \setmainfont{Times New Roman}%
+      \newfontfamily\cyrillicfont{Times New Roman}%
+      \setsansfont{Arial}%
+      \newfontfamily\cyrillicfontsf{Arial}}
+    \expandafter\newcommand\csname vkr@setmain@tempora\endcsname{%
+      \setmainfont[BoldFont={Tempora-Bold.otf},ItalicFont={Tempora-Italic.otf},BoldItalicFont={Tempora-BoldItalic.otf}]{Tempora-Regular.otf}%
+      \newfontfamily\cyrillicfont[BoldFont={Tempora-Bold.otf},ItalicFont={Tempora-Italic.otf},BoldItalicFont={Tempora-BoldItalic.otf}]{Tempora-Regular.otf}%
+      \vkr@sans@cmu}
+    \expandafter\newcommand\csname vkr@setmain@cmu\endcsname{%
+      \setmainfont[SlantedFont={cmunsl.otf},BoldSlantedFont={cmunbl.otf},BoldFont={cmunbx.otf},ItalicFont={cmunti.otf},BoldItalicFont={cmunbi.otf}]{cmunrm.otf}%
+      \newfontfamily\cyrillicfont[SlantedFont={cmunsl.otf},BoldSlantedFont={cmunbl.otf},BoldFont={cmunbx.otf},ItalicFont={cmunti.otf},BoldItalicFont={cmunbi.otf}]{cmunrm.otf}%
+      \vkr@sans@cmu}
 
-    \ifnumequal{\value{fontfamily}}{1}{                    % Семейство MS шрифтов
-        \setmonofont{Courier New}                          % моноширинный шрифт
-        \newfontfamily\cyrillicfonttt{Courier New}         % моноширинный шрифт для кириллицы
-        \defaultfontfeatures{Ligatures=TeX}                % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
-        \setmainfont{Times New Roman}                      % Шрифт с засечками
-        \newfontfamily\cyrillicfont{Times New Roman}       % Шрифт с засечками для кириллицы
-        \setsansfont{Arial}                                % Шрифт без засечек
-        \newfontfamily\cyrillicfontsf{Arial}               % Шрифт без засечек для кириллицы
-    }
-
-    \ifnumequal{\value{fontfamily}}{2}{                    % Семейство шрифтов Liberation (https://pagure.io/liberation-fonts)
-        \setmonofont{LiberationMono}[Scale=0.87] % моноширинный шрифт
-        \newfontfamily\cyrillicfonttt{LiberationMono}[     % моноширинный шрифт для кириллицы
-            Scale=0.87]
-        \defaultfontfeatures{Ligatures=TeX}                % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
-        \setmainfont{LiberationSerif}                      % Шрифт с засечками
-        \newfontfamily\cyrillicfont{LiberationSerif}       % Шрифт с засечками для кириллицы
-        \setsansfont{LiberationSans}                       % Шрифт без засечек
-        \newfontfamily\cyrillicfontsf{LiberationSans}      % Шрифт без засечек для кириллицы
-    }
-
+    % Порядок важен: сначала моноширинный, затем лигатуры по умолчанию (чтобы в
+    % коде программ не заменялись дефисы), затем основной.
+    \csname vkr@setmono@\vkr@monofont\endcsname
+    \defaultfontfeatures{Ligatures=TeX}   % стандартные лигатуры TeX, замена нескольких дефисов на тире и т. п.
+    \csname vkr@setmain@\vkr@font\endcsname
 \fi
 
 
@@ -1606,7 +1601,6 @@
 % Вывести информацию о выбранных опциях в лог сборки
 \typeout{Selected options:}
 \typeout{Draft mode: \arabic{draft}}
-\typeout{Font: \arabic{fontfamily}}
 % Вывести информацию о версиях используемых библиотек в лог сборки
 \listfiles
 

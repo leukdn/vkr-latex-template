@@ -15,13 +15,13 @@
 \newcommand{\cityName}{Волгоград}
 
 %%% Заведующий кафедрой (подпись на титульных листах и листах утверждения) %%%
-\providecommand{\headFio}{\fixme{Фамилия Имя Отчество}}
-\providecommand{\headFioShort}{\fixme{И.\,О.~Фамилия}}
-\providecommand{\headPost}{Зав. кафедрой ПОАС}
+\providecommand{\headFio}{Сычев Олег Александрович}
+\providecommand{\headFioShort}{О.\,А.~Сычев}
+\providecommand{\headPost}{И. о. зав. кафедрой}
 
 %%% Нормоконтролёр по умолчанию (студент может указать своего в settings.tex) %%%
-\providecommand{\normControllerFio}{\fixme{Фамилия Имя Отчество}}
-\providecommand{\normControllerFioShort}{\fixme{И.\,О.~Фамилия}}
+\providecommand{\normControllerFio}{Кузнецова Агнесса Сергеевна}
+\providecommand{\normControllerFioShort}{А.\,С.~Кузнецова}
 \providecommand{\normControllerRegalia}{}
 
 %%% Как считать «Листов» (по умолчанию --- как в образце ВКР) %%%
