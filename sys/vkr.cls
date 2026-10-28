@@ -32,31 +32,8 @@
 
 %%%% ===== НАСТРОЙКИ (бывший common/setup.tex) ===== %%%%
 
-%%% Режим черновика %%%
-\@ifundefined{c@draft}{
-  \newcounter{draft}
-  \setcounter{draft}{0}  % 0 --- чистовик (максимальное соблюдение ГОСТ)
-                         % 1 --- черновик (отклонения от ГОСТ, но быстрая
-                         %       сборка итоговых PDF)
-}{}
-
-%%% Пометки в тексте %%%
-\@ifundefined{c@showmarkup}{
-  \newcounter{showmarkup}
-  \setcounter{showmarkup}{0}  % 0 --- скрыть пометки
-                              % 1 --- показывать пометки
-}{}
-
 % Выбор шрифта (Times New Roman и запасные) --- в разделе «ШРИФТЫ» ниже.
-
-%%% Библиография %%%
-\@ifundefined{c@bibliosel}{
-  \newcounter{bibliosel}
-  \setcounter{bibliosel}{1}   % 0 --- встроенная реализация с загрузкой файла
-                              %       через движок bibtex8;
-                              % 1 --- реализация пакетом biblatex через движок
-                              %       biber
-}{}
+% Библиография --- в разделе «БИБЛИОГРАФИЯ» (BibLaTeX + Biber).
 
 % Переключатели «Листов» (taskSheetPages, luinsheets) теперь в sys/dept.def.
 
@@ -155,12 +132,7 @@
 %%% Оптимизация расстановки переносов и длины последней строки абзаца
 \IfFileExists{impnattypo.sty}{% проверка установленности пакета impnattypo
     \ifluatex
-        \ifnumequal{\value{draft}}{1}{% Черновик
-            \usepackage[hyphenation, lastparline, nosingleletter, homeoarchy,
-            rivers, draft]{impnattypo}
-        }{% Чистовик
-            \usepackage[hyphenation, lastparline, nosingleletter]{impnattypo}
-        }
+        \usepackage[hyphenation, lastparline, nosingleletter]{impnattypo}
     \else
         \usepackage[hyphenation, lastparline]{impnattypo}
     \fi
@@ -293,9 +265,8 @@
                             %       без номера раздела);
                             % 1 --- сквозная нумерация по всей диссертации
 % Нумерация таблиц
-\setcounter{contnumtab}{1}  % 0 --- пораздельно (во введении подряд,
-                            %       без номера раздела);
-                            % 1 --- сквозная нумерация по всей диссертации
+\setcounter{contnumtab}{0}  % 0 --- пораздельно: «Таблица 3.1» (как в образце ВКР);
+                            % 1 --- сквозная нумерация по всей работе
 
 %% Оглавление %%
 \setcounter{pgnum}{1}       % 0 --- номера страниц никак не обозначены;
@@ -306,9 +277,11 @@
 
 
 %% Текст и форматирование заголовков %%
-\setcounter{chapstyle}{1}     % 0 --- разделы только под номером;
+\setcounter{chapstyle}{0}     % 0 --- разделы только под номером (методичка: слово
+                              %       «Глава» или «Раздел» в заголовках не пишется);
                               % 1 --- разделы с названием "Глава" перед номером
-\setcounter{headingdelim}{1}  % 0 --- номер отделен пропуском в 1em или \quad;
+\setcounter{headingdelim}{0}  % 0 --- номер отделен пропуском в 1em или \quad
+                              %       (как в образце ВКР: «1 Название»);
                               % 1 --- номера разделов и приложений отделены
                               %       точкой с пробелом, подразделы пропуском
                               %       без точки;
@@ -431,7 +404,7 @@
 \newcommand{\bibtitleauthorimportant}{Наиболее значимые \protect\MakeLowercase\bibtitleauthor}
 
 % для списка литературы в диссертации и списка чужих работ в автореферате:
-\newcommand{\bibtitlefull}{Список литературы} % (ГОСТ Р 7.0.11-2011, 4)
+\newcommand{\bibtitlefull}{Список использованных источников} % методичка кафедры, п. 2.1.3
 
 
 %%%% ===== БЫВШИЙ common/kit.tex (состав комплекта, буквы приложений) ===== %%%%
@@ -871,18 +844,6 @@
 
 \newcommand{\formbytotal}[5]{\total{#1}~\formtotal{#1}{#2}{#3}{#4}{#5}}
 
-%%% Команды рецензирования %%%
-\ifboolexpr{ (test {\ifnumequal{\value{draft}}{1}}) or (test {\ifnumequal{\value{showmarkup}}{1}})}{
-        \newrobustcmd{\todo}[1]{\textcolor{red}{#1}}
-        \newrobustcmd{\note}[2][]{\ifstrempty{#1}{#2}{\textcolor{#1}{#2}}}
-        \newenvironment{commentbox}[1][]%
-        {\ifstrempty{#1}{}{\color{#1}}}%
-        {}
-}{
-        \newrobustcmd{\todo}[1]{}
-        \newrobustcmd{\note}[2][]{}
-        \excludecomment{commentbox}
-}
 
 
 
@@ -1094,87 +1055,6 @@
 \dp0=\dimexpr\dp0+\extrarowheight\relax
 \box0
 }
-
-\lstdefinelanguage{Renhanced}%
-{keywords={abbreviate,abline,abs,acos,acosh,action,add1,add,%
-        aggregate,alias,Alias,alist,all,anova,any,aov,aperm,append,apply,%
-        approx,approxfun,apropos,Arg,args,array,arrows,as,asin,asinh,%
-        atan,atan2,atanh,attach,attr,attributes,autoload,autoloader,ave,%
-        axis,backsolve,barplot,basename,besselI,besselJ,besselK,besselY,%
-        beta,binomial,body,box,boxplot,break,browser,bug,builtins,bxp,by,%
-        c,C,call,Call,case,cat,category,cbind,ceiling,character,char,%
-        charmatch,check,chol,chol2inv,choose,chull,class,close,cm,codes,%
-        coef,coefficients,co,col,colnames,colors,colours,commandArgs,%
-        comment,complete,complex,conflicts,Conj,contents,contour,%
-        contrasts,contr,control,helmert,contrib,convolve,cooks,coords,%
-        distance,coplot,cor,cos,cosh,count,fields,cov,covratio,wt,CRAN,%
-        create,crossprod,cummax,cummin,cumprod,cumsum,curve,cut,cycle,D,%
-        data,dataentry,date,dbeta,dbinom,dcauchy,dchisq,de,debug,%
-        debugger,Defunct,default,delay,delete,deltat,demo,de,density,%
-        deparse,dependencies,Deprecated,deriv,description,detach,%
-        dev2bitmap,dev,cur,deviance,off,prev,,dexp,df,dfbetas,dffits,%
-        dgamma,dgeom,dget,dhyper,diag,diff,digamma,dim,dimnames,dir,%
-        dirname,dlnorm,dlogis,dnbinom,dnchisq,dnorm,do,dotplot,double,%
-        download,dpois,dput,drop,drop1,dsignrank,dt,dummy,dump,dunif,%
-        duplicated,dweibull,dwilcox,dyn,edit,eff,effects,eigen,else,%
-        emacs,end,environment,env,erase,eval,equal,evalq,example,exists,%
-        exit,exp,expand,expression,External,extract,extractAIC,factor,%
-        fail,family,fft,file,filled,find,fitted,fivenum,fix,floor,for,%
-        For,formals,format,formatC,formula,Fortran,forwardsolve,frame,%
-        frequency,ftable,ftable2table,function,gamma,Gamma,gammaCody,%
-        gaussian,gc,gcinfo,gctorture,get,getenv,geterrmessage,getOption,%
-        getwd,gl,glm,globalenv,gnome,GNOME,graphics,gray,grep,grey,grid,%
-        gsub,hasTsp,hat,heat,help,hist,home,hsv,httpclient,I,identify,if,%
-        ifelse,Im,image,\%in\%,index,influence,measures,inherits,install,%
-        installed,integer,interaction,interactive,Internal,intersect,%
-        inverse,invisible,IQR,is,jitter,kappa,kronecker,labels,lapply,%
-        layout,lbeta,lchoose,lcm,legend,length,levels,lgamma,library,%
-        licence,license,lines,list,lm,load,local,locator,log,log10,log1p,%
-        log2,logical,loglin,lower,lowess,ls,lsfit,lsf,ls,machine,Machine,%
-        mad,mahalanobis,make,link,margin,match,Math,matlines,mat,matplot,%
-        matpoints,matrix,max,mean,median,memory,menu,merge,methods,min,%
-        missing,Mod,mode,model,response,mosaicplot,mtext,mvfft,na,nan,%
-        names,omit,nargs,nchar,ncol,NCOL,new,next,NextMethod,nextn,%
-        nlevels,nlm,noquote,NotYetImplemented,NotYetUsed,nrow,NROW,null,%
-        numeric,\%o\%,objects,offset,old,on,Ops,optim,optimise,optimize,%
-        options,or,order,ordered,outer,package,packages,page,pairlist,%
-        pairs,palette,panel,par,parent,parse,paste,path,pbeta,pbinom,%
-        pcauchy,pchisq,pentagamma,persp,pexp,pf,pgamma,pgeom,phyper,pico,%
-        pictex,piechart,Platform,plnorm,plogis,plot,pmatch,pmax,pmin,%
-        pnbinom,pnchisq,pnorm,points,poisson,poly,polygon,polyroot,pos,%
-        postscript,power,ppoints,ppois,predict,preplot,pretty,Primitive,%
-        print,prmatrix,proc,prod,profile,proj,prompt,prop,provide,%
-        psignrank,ps,pt,ptukey,punif,pweibull,pwilcox,q,qbeta,qbinom,%
-        qcauchy,qchisq,qexp,qf,qgamma,qgeom,qhyper,qlnorm,qlogis,qnbinom,%
-        qnchisq,qnorm,qpois,qqline,qqnorm,qqplot,qr,Q,qty,qy,qsignrank,%
-        qt,qtukey,quantile,quasi,quit,qunif,quote,qweibull,qwilcox,%
-        rainbow,range,rank,rbeta,rbind,rbinom,rcauchy,rchisq,Re,read,csv,%
-        csv2,fwf,readline,socket,real,Recall,rect,reformulate,regexpr,%
-        relevel,remove,rep,repeat,replace,replications,report,require,%
-        resid,residuals,restart,return,rev,rexp,rf,rgamma,rgb,rgeom,R,%
-        rhyper,rle,rlnorm,rlogis,rm,rnbinom,RNGkind,rnorm,round,row,%
-        rownames,rowsum,rpois,rsignrank,rstandard,rstudent,rt,rug,runif,%
-        rweibull,rwilcox,sample,sapply,save,scale,scan,scan,screen,sd,se,%
-        search,searchpaths,segments,seq,sequence,setdiff,setequal,set,%
-        setwd,show,sign,signif,sin,single,sinh,sink,solve,sort,source,%
-        spline,splinefun,split,sqrt,stars,start,stat,stem,step,stop,%
-        storage,strstrheight,stripplot,strsplit,structure,strwidth,sub,%
-        subset,substitute,substr,substring,sum,summary,sunflowerplot,svd,%
-        sweep,switch,symbol,symbols,symnum,sys,status,system,t,table,%
-        tabulate,tan,tanh,tapply,tempfile,terms,terrain,tetragamma,text,%
-        time,title,topo,trace,traceback,transform,tri,trigamma,trunc,try,%
-        ts,tsp,typeof,unclass,undebug,undoc,union,unique,uniroot,unix,%
-        unlink,unlist,unname,untrace,update,upper,url,UseMethod,var,%
-        variable,vector,Version,vi,warning,warnings,weighted,weights,%
-        which,while,window,write,\%x\%,x11,X11,xedit,xemacs,xinch,xor,%
-        xpdrows,xy,xyinch,yinch,zapsmall,zip},%
-    otherkeywords={!,!=,~,$,*,\%,\&,\%/\%,\%*\%,\%\%,<-,<<-},%$
-    alsoother={._$},%$
-    sensitive,%
-    morecomment=[l]\#,%
-    morestring=[d]",%
-    morestring=[d]'% 2001 Robert Denham
-}%
 
 %решаем проблему с кириллицей в комментариях (в pdflatex) https://tex.stackexchange.com/a/103712
 \lstset{extendedchars=true,keepspaces=true,literate={Ö}{{\"O}}1
@@ -1428,31 +1308,17 @@
 
 %%% Какой документ собирается %%%
 % \DocRoot --- главный документ сборки: pz, tz, tp, rd, ro, rsp (для full.tex --- pz).
-% \CurrentDoc --- документ, текст которого обрабатывается сейчас (меняется при
-% вложении). \ifdocembedded --- истина, если текущий документ вложен в другой
-% и оформляется как приложение.
-\newif\ifdocembedded
+% \CurrentDoc --- документ, текст которого обрабатывается сейчас (совпадает с
+% \DocRoot: документы больше не вкладываются друг в друга).
 \newcommand{\DocRoot}{pz}
 \newcommand{\CurrentDoc}{pz}
 \newcommand{\DocSetRoot}[1]{%
   \csdef{doc@isroot@#1}{}% отметка «этот документ --- главный» (для \DocLetter)
   \renewcommand{\DocRoot}{#1}%
   \renewcommand{\CurrentDoc}{#1}%
-  \docembeddedfalse
 }
 
 %%% Буква приложения документа --- \DocLetter, см. common/kit.tex %%%
-
-%%% Заголовки текста документа, не зависящие от вложения %%%
-% В тексте документов (TZ/, TP/, ...) пишите \dchapter, \dsection, \dsubsection
-% вместо \chapter, \section, \subsection. Отдельно собранный документ получает
-% обычные главы (1, 1.1, ...), а вложенный в другой как приложение --- на уровень
-% ниже: разделы приложения Б.1, подразделы Б.1.1.
-% \expandafter\section: выбирается команда, а следом идут её обычные * и {аргумент}.
-\newcommand{\dchapter}{\ifdocembedded\expandafter\section\else\expandafter\chapter\fi}
-\newcommand{\dsection}{\ifdocembedded\expandafter\subsection\else\expandafter\section\fi}
-\newcommand{\dsubsection}{\ifdocembedded\expandafter\subsubsection\else\expandafter\subsection\fi}
-\newcommand{\dsubsubsection}{\ifdocembedded\expandafter\paragraph\else\expandafter\subsubsection\fi}
 
 %%% Начало документа: переименования и справка в лог сборки %%%
 % Вызывается сразу после \begin{document}.
@@ -1466,17 +1332,9 @@
 
 %%% Верхний колонтитул: код документа, которому принадлежит страница %%%
 % Номер страницы стоит внизу по центру. Используется в стиле plain (common/styles-doc.tex).
-% Как это работает. \marks --- команда e-TeX: «положить метку класса docmarks на
-% эту страницу». \DocSetMark{id} ставят \DocTitle (начало документа) и, при вложении,
-% возврат в документ-родитель. Колонтитул читает \firstmarks --- первую метку на
-% странице (если меток нет --- последнюю с прошлых страниц). Поэтому код меняется
-% ровно на странице, где начался другой документ, даже если он вложен в ПЗ.
-% \newmarks заводит класс меток; \@empty --- пустой макрос (нужен \makeatletter).
-\newmarks\docmarks
-\newcommand{\DocSetMark}[1]{\marks\docmarks{#1}}
-\newcommand{\DocHeader}{\mdseries\rmfamily
-  \edef\kit@hdrdoc{\firstmarks\docmarks}%
-  \ifx\kit@hdrdoc\@empty\DocCode{\CurrentDoc}\else\DocCode{\kit@hdrdoc}\fi}
+% Документы не вкладываются друг в друга, поэтому на всех страницах документа
+% стоит код этого документа (определяется опцией класса: \documentclass[tz]{vkr}).
+\newcommand{\DocHeader}{\mdseries\rmfamily\DocCode{\DocRoot}}
 
 %%% Число листов документа #1: от метки первой страницы до метки последней %%%
 % Метки ставят \DocTitle (начало) и \DocFinish (конец). Значение появляется
@@ -1544,18 +1402,19 @@
   \ifdefmacro{\microtypesetup}{\microtypesetup{protrusion=true}}{}
 }
 
-%%% Отдельно собираемый документ: титульные листы, аннотация, оглавление, текст %%%
-% Текст лежит в папке документа: <ПАПКА>/abstract.tex (аннотация)
-% и <ПАПКА>/body.tex (подключает разделы).
-\newcommand{\DocStandalone}[1]{%
-  \DocTitle{#1}%
-  \input{\DocInfo{#1}{dir}/abstract}%
-  \clearpage
-  \DocContents
-  \clearpage
-  \input{\DocInfo{#1}{dir}/body}%
-  \DocFinish{#1}%
-}
+%%% Выводы в конце раздела ПЗ (методичка: в разделах 2--4) %%%
+% Печатает заголовок «Выводы» без номера и вносит его в содержание.
+\newcommand{\Conclusions}{\section*{Выводы}\addcontentsline{toc}{section}{Выводы}}
+
+%%% Команды для текста документа %%%
+% В начале документа (сразу после \begin{document}):
+%   \MakeTitle     --- титульные листы этого документа (для ТЗ и лист утверждения);
+%   \MakeContents  --- оглавление на отдельной странице (после аннотации).
+% Конец документа (метка для подсчёта «Листов» и числа рисунков, таблиц)
+% ставится сам, вручную ничего писать не нужно.
+\newcommand{\MakeTitle}{\DocTitle{\DocRoot}}
+\newcommand{\MakeContents}{\clearpage\DocContents\clearpage}
+\AtEndDocument{\DocFinish{\DocRoot}}
 
 %%% Собственные приложения документа: \dappendix{Название} %%%
 % В ТЗ, ТП, РСП есть свои приложения (в образце ТЗ --- «Приложение Б.1», «Б.2», ...).
@@ -1716,7 +1575,6 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 
 % Вывести информацию о выбранных опциях в лог сборки
 \typeout{Selected options:}
-\typeout{Draft mode: \arabic{draft}}
 % Вывести информацию о версиях используемых библиотек в лог сборки
 \listfiles
 
