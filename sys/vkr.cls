@@ -5,8 +5,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Класс (.cls) --- это «шаблон документа»: он подключает пакеты, задаёт оформление
 % и команды. Благодаря ему каждый документ начинается одной строкой \documentclass.
-% Сейчас класс только подключает прежние файлы из common/ (поведение не изменилось);
-% дальше их содержимое переносится сюда.
+% Здесь собрано всё содержимое прежних файлов common/ (кроме данных студента и
+% титульных листов: они подключаются отдельно). Разделы помечены строками «=====».
+% Отдельные файлы: vkr-titles.sty (титулы), vkr-names.def (названия разделов).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{vkr}[2026/10/27 Шаблон ВКР кафедры ПОАС ВолгГТУ]
 
@@ -29,11 +30,1622 @@
 % Базовый класс memoir: А4, 14pt (ГОСТ Р 7.0.11-2011, 5.3.6)
 \LoadClass[a4paper,14pt,oneside,openany]{memoir}
 
-\input{common/preamble}          % общая преамбула и данные студента (common/data.tex)
-% Файлы common/ заканчиваются \makeatother (символ @ снова «не буква»). В классе
-% он должен быть буквой, чтобы имя \vkr@doc читалось целиком.
+%%%% ===== НАСТРОЙКИ (бывший common/setup.tex) ===== %%%%
+
+%%% Режим черновика %%%
+\@ifundefined{c@draft}{
+  \newcounter{draft}
+  \setcounter{draft}{0}  % 0 --- чистовик (максимальное соблюдение ГОСТ)
+                         % 1 --- черновик (отклонения от ГОСТ, но быстрая
+                         %       сборка итоговых PDF)
+}{}
+
+%%% Пометки в тексте %%%
+\@ifundefined{c@showmarkup}{
+  \newcounter{showmarkup}
+  \setcounter{showmarkup}{0}  % 0 --- скрыть пометки
+                              % 1 --- показывать пометки
+}{}
+
+%%% Использование в xelatex и lualatex семейств шрифтов %%%
+\@ifundefined{c@fontfamily}{
+  \newcounter{fontfamily}
+  \setcounter{fontfamily}{1}  % 0 --- CMU семейство. Используется как fallback;
+                              % 1 --- Шрифты от MS (Times New Roman и компания)
+                              % 2 --- Семейство Liberation
+}{}
+
+%%% Библиография %%%
+\@ifundefined{c@bibliosel}{
+  \newcounter{bibliosel}
+  \setcounter{bibliosel}{1}   % 0 --- встроенная реализация с загрузкой файла
+                              %       через движок bibtex8;
+                              % 1 --- реализация пакетом biblatex через движок
+                              %       biber
+}{}
+
+%%% Вывод типов ссылок в библиографии %%%
+\@ifundefined{c@mediadisplay}{
+  \newcounter{mediadisplay}
+  \setcounter{mediadisplay}{1}   % 0 --- не делать ничего; надписи [Текст] и
+                                 %       [Эл. ресурс] будут выводиться только в ссылках с
+                                 %       заполненным полем `media`;
+                                 % 1 --- автоматически добавлять надпись [Текст] к ссылкам с
+                                 %       незаполненным полем `media`; таким образом, у всех
+                                 %       источников будет указан тип, что соответствует
+                                 %       требованиям ГОСТ
+                                 % 2 --- автоматически удалять надписи [Текст], [Эл. Ресурс] и др.;
+                                 %       не соответствует ГОСТ
+                                 % 3 --- автоматически удалять надпись [Текст];
+                                 %       не соответствует ГОСТ
+                                 % 4 --- автоматически удалять надпись [Эл. Ресурс];
+                                 %       не соответствует ГОСТ
+}{}
+
+%%% Как считать «Листов» (по умолчанию --- как в образце ВКР) %%%
+% Это настройки кафедры, студент их не меняет.
+\@ifundefined{c@taskSheetPages}{
+  \newcounter{taskSheetPages}
+  \setcounter{taskSheetPages}{2}  % сколько страниц занимает двусторонний лист задания ПЗ:
+                                  % 2 --- обе стороны идут в сквозной нумерации и в
+                                  %       «Листов» (как в образце);
+                                  % 1 --- лист задания считается за одну страницу
+}{}
+\@ifundefined{c@luinsheets}{
+  \newcounter{luinsheets}
+  \setcounter{luinsheets}{1}      % входит ли лист утверждения (ТЗ, ТП) в «Листов N»:
+                                  % 1 --- входит (как в образце);
+                                  % 0 --- не входит
+}{}
+
+
+%%%% ===== ПАКЕТЫ (бывший common/packages.tex) ===== %%%%
+%%% Проверка используемого TeX-движка %%%
+\newif\ifxetexorluatex   % определяем новый условный оператор (http://tex.stackexchange.com/a/47579)
+\ifxetex
+    \xetexorluatextrue
+\else
+    \ifluatex
+        \xetexorluatextrue
+    \else
+        \xetexorluatexfalse
+    \fi
+\fi
+
+\usepackage{etoolbox}[2015/08/02]   % Для продвинутой проверки разных условий
+
+\usepackage{comment}    % Позволяет убирать блоки текста (добавляет
+                        % окружение comment и команду \excludecomment)
+
+%%% Поля и разметка страницы %%%
+\usepackage{pdflscape}  % Для включения альбомных страниц
+\usepackage{geometry}   % Для последующего задания полей
+
+%%% Математические пакеты %%%
+\usepackage{amsthm,amsmath,amscd}   % Математические дополнения от AMS
+\usepackage{amsfonts,amssymb}       % Математические дополнения от AMS
+\usepackage{mathtools}              % Добавляет окружение multlined
+\usepackage{xfrac}                  % Красивые дроби
+\usepackage[
+    locale = DE,
+    list-separator       = {;\,},
+    list-final-separator = {;\,},
+    list-pair-separator  = {;\,},
+    list-units           = single,
+    range-units          = single,
+    range-phrase={\text{\ensuremath{-}}},
+    % quotient-mode        = fraction, % красивые дроби могут не соответствовать ГОСТ
+    fraction-function    = \sfrac,
+    separate-uncertainty,
+    ]{siunitx}[=v2]                 % Размерности SI
+\sisetup{inter-unit-product = \ensuremath{{}\cdot{}}}
+
+% Кириллица в нумерации subequations
+% Для правильной работы требуется выполнение сразу после загрузки пакетов
+\patchcmd{\subequations}{\def\theequation{\theparentequation\alph{equation}}}
+{\def\theequation{\theparentequation\asbuk{equation}}}
+{\typeout{subequations patched}}{\typeout{subequations not patched}}
+
+%%%% Установки для размера шрифта 14 pt %%%%
+%% Формирование переменных и констант для сравнения (один раз для всех подключаемых файлов)%%
+%% должно располагаться до вызова пакета fontspec или polyglossia, потому что они сбивают его работу
+\newlength{\curtextsize}
+\newlength{\bigtextsize}
+\setlength{\bigtextsize}{13.9pt}
+
+%\show\f@size    % неплохо для отслеживания, но вызывает стопорение процесса,
+                 % если документ компилируется без команды  -interaction=nonstopmode
+\setlength{\curtextsize}{\f@size pt}
+
+%%% Кодировки и шрифты %%%
+\ifxetexorluatex
+    \PassOptionsToPackage{no-math}{fontspec}    % https://tex.stackexchange.com/a/26295/104425
+    \usepackage{polyglossia}[2014/05/21]        % Поддержка многоязычности
+                                        % (fontspec подгружается автоматически)
+\else
+    \ClassError{vkr}{Нужен XeLaTeX или LuaLaTeX}{Шаблон собирается только компиляторами XeLaTeX и LuaLaTeX (build.ps1 -Engine xelatex|lualatex).}
+\fi
+
+%%% Оформление абзацев %%%
+\indentafterchapter     % Красная строка после заголовков типа chapter
+\usepackage{indentfirst}
+
+%%% Цвета %%%
+\usepackage[dvipsnames, table, hyperref]{xcolor} % Совместимо с tikz
+
+%%% Таблицы %%%
+\usepackage{longtable} % Длинные таблицы
+\usepackage{multirow,makecell}   % Улучшенное форматирование таблиц
+\usepackage{tabulary,tabularray} % Таблицы с автоматически подбирающейся
+                                 % шириной столбцов
+\UseTblrLibrary{booktabs}
+\ExplSyntaxOn% define \IfTokenListEmpty to use \captionof with tabularray
+\prg_generate_conditional_variant:Nnn \tl_if_empty:n { e } { TF }
+\let \IfTokenListEmpty = \tl_if_empty:eTF
+\ExplSyntaxOff
+
+\usepackage{threeparttable}      % автоматический подгон ширины подписи таблицы
+
+%%% Общее форматирование
+\usepackage{refcount}% Номера страниц меток как числа (подсчёт листов документа)
+\usepackage{icomma}  % Запятая в десятичных дробях
+
+%%% Оптимизация расстановки переносов и длины последней строки абзаца
+\IfFileExists{impnattypo.sty}{% проверка установленности пакета impnattypo
+    \ifluatex
+        \ifnumequal{\value{draft}}{1}{% Черновик
+            \usepackage[hyphenation, lastparline, nosingleletter, homeoarchy,
+            rivers, draft]{impnattypo}
+        }{% Чистовик
+            \usepackage[hyphenation, lastparline, nosingleletter]{impnattypo}
+        }
+    \else
+        \usepackage[hyphenation, lastparline]{impnattypo}
+    \fi
+}{}
+
+%% Векторная графика
+
+\usepackage{tikz}                   % Продвинутый пакет векторной графики
+\usetikzlibrary{chains}             % Для примера tikz рисунка
+\usetikzlibrary{shapes.geometric}   % Для примера tikz рисунка
+\usetikzlibrary{shapes.symbols}     % Для примера tikz рисунка
+\usetikzlibrary{arrows}             % Для примера tikz рисунка
+
+\usepackage[european,cuteinductors]{circuitikz} % Электрические схемы
+\usepackage{pgfplots}                           % Графики
+\pgfplotsset{compat=newest}
+\usepgfplotslibrary{groupplots,units}
+\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={}} % форматирование чисел в графиках
+
+%%% Гиперссылки %%%
+\ifxetexorluatex
+    \let\CYRDZE\relax
+\fi
+\usepackage{hyperref}[2012/11/06]
+
+%%% Изображения %%%
+\usepackage{graphicx}[2014/04/25]   % Подключаем пакет работы с графикой
+\usepackage{caption}                % Подписи рисунков и таблиц
+\usepackage{subcaption}             % Подписи подрисунков и подтаблиц
+\usepackage{pdfpages}               % Добавление внешних pdf файлов
+
+%%% Счётчики %%%
+\usepackage{aliascnt}
+\usepackage[figure,table]{totalcount}   % Счётчик рисунков и таблиц
+\usepackage{totcount}   % Пакет создания счётчиков на основе последнего номера
+                        % подсчитываемого элемента (может требовать дважды
+                        % компилировать документ)
+\usepackage{totpages}   % Счётчик страниц, совместимый с hyperref (ссылается
+                        % на номер последней страницы). Желательно ставить
+                        % последним пакетом в преамбуле
+
+%%% Продвинутое управление групповыми ссылками (пока только формулами) %%%
+\usepackage[russian]{cleveref} % cleveref имеет сложности со считыванием
+% языка из babel. Такое решение русификации вывода выбрано вместо
+% определения в documentclass из опасности что-то лишнее передать во все
+% остальные пакеты, включая библиографию.
+
+% Добавление возможности использования пробелов в \labelcref
+% https://tex.stackexchange.com/a/340502/104425
+\usepackage{kvsetkeys}
+\let\org@@cref\@cref
+\renewcommand*{\@cref}[2]{%
+    \edef\process@me{%
+        \noexpand\org@@cref{#1}{\zap@space#2 \@empty}%
+    }\process@me
+}
+
+\usepackage{placeins} % для \FloatBarrier
+
+
+
+%%%% ===== БЫВШИЙ common/packages-doc.tex ===== %%%%
+%%% Прикладные пакеты %%%
+%\usepackage{calc}               % Пакет для расчётов параметров, например длины
+
+%%% Для добавления Стр. над номерами страниц в оглавлении
+%%% http://tex.stackexchange.com/a/306950
+\usepackage{afterpage}
+
+%%% Списки %%%
+\usepackage{enumitem}
+
+%%% Оформление списка обозначений
+\usepackage[intoc,notocbasic]{nomencl}
+\makenomenclature
+\setlength{\nomitemsep}{-.8\parsep}
+
+
+%%%% ===== БЫВШИЙ common/userpackages.tex ===== %%%%
+% Листинги с исходным кодом программ
+\usepackage{fancyvrb}
+\usepackage{listings}
+\lccode`\~=0\relax %Без этого хака из-за особенностей пакета listings перестают работать конструкции с \MakeLowercase и т. п. в (xe|lua)latex
+
+% Русская традиция начертания греческих букв
+\usepackage{upgreek} % прямые греческие ради русской традиции
+
+%%% Микротипографика
+%\ifnumequal{\value{draft}}{0}{% Только если у нас режим чистовика
+%    \usepackage[final, babel, shrink=45]{microtype}[2016/05/14] % улучшает представление букв и слов в строках, может помочь при наличии отдельно висящих слов
+%}{}
+
+
+
+%%%% ===== БЫВШИЙ common/layout.tex ===== %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Файл упрощённых настроек шаблона диссертации %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Инициализирование переменных, не трогать!  %%%
+\newcounter{intvl}
+\newcounter{otstup}
+\newcounter{contnumeq}
+\newcounter{contnumfig}
+\newcounter{contnumtab}
+\newcounter{pgnum}
+\newcounter{chapstyle}
+\newcounter{headingdelim}
+\newcounter{headingalign}
+\newcounter{headingsize}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Область упрощённого управления оформлением %%%
+
+%% Интервал между заголовками и между заголовком и текстом %%
+% Заголовки отделяют от текста сверху и снизу
+% тремя интервалами (ГОСТ Р 7.0.11-2011, 5.3.5)
+\setcounter{intvl}{3}               % Коэффициент кратности к размеру шрифта
+
+%% Отступы у заголовков в тексте %%
+\setcounter{otstup}{0}              % 0 --- без отступа; 1 --- абзацный отступ
+
+%% Нумерация формул, таблиц и рисунков %%
+% Нумерация формул
+\setcounter{contnumeq}{0}   % 0 --- пораздельно (во введении подряд,
+                            %       без номера раздела);
+                            % 1 --- сквозная нумерация по всей диссертации
+% Нумерация рисунков
+\setcounter{contnumfig}{0}  % 0 --- пораздельно (во введении подряд,
+                            %       без номера раздела);
+                            % 1 --- сквозная нумерация по всей диссертации
+% Нумерация таблиц
+\setcounter{contnumtab}{1}  % 0 --- пораздельно (во введении подряд,
+                            %       без номера раздела);
+                            % 1 --- сквозная нумерация по всей диссертации
+
+%% Оглавление %%
+\setcounter{pgnum}{1}       % 0 --- номера страниц никак не обозначены;
+                            % 1 --- Стр. над номерами страниц (дважды
+                            %       компилировать после изменения настройки)
+\settocdepth{subsection}    % до какого уровня подразделов выносить в оглавление
+\setsecnumdepth{subsection} % до какого уровня нумеровать подразделы
+
+
+%% Текст и форматирование заголовков %%
+\setcounter{chapstyle}{1}     % 0 --- разделы только под номером;
+                              % 1 --- разделы с названием "Глава" перед номером
+\setcounter{headingdelim}{1}  % 0 --- номер отделен пропуском в 1em или \quad;
+                              % 1 --- номера разделов и приложений отделены
+                              %       точкой с пробелом, подразделы пропуском
+                              %       без точки;
+                              % 2 --- номера разделов, подразделов и приложений
+                              %       отделены точкой с пробелом.
+
+%% Выравнивание заголовков в тексте %%
+\setcounter{headingalign}{0}  % 0 --- по центру;
+                              % 1 --- по левому краю
+
+%% Размеры заголовков в тексте %%
+\setcounter{headingsize}{0}   % 0 --- по ГОСТ, все всегда 14 пт;
+                              % 1 --- пропорционально изменяющийся размер
+                              %       в зависимости от базового шрифта
+
+%% Подпись таблиц %%
+
+% Смещение строк подписи после первой строки
+\newcommand{\tabindent}{0cm}
+
+% Тип форматирования заголовка таблицы:
+% plain --- название и текст в одной строке
+% split --- название и текст в разных строках
+\newcommand{\tabformat}{plain}
+
+%%% Настройки форматирования таблицы `plain`
+
+% Выравнивание по центру подписи, состоящей из одной строки:
+% true  --- выравнивать
+% false --- не выравнивать
+\newcommand{\tabsinglecenter}{false}
+
+% Выравнивание подписи таблиц:
+% justified   --- выравнивать как обычный текст («по ширине»)
+% centering   --- выравнивать по центру
+% centerlast  --- выравнивать по центру только последнюю строку
+% centerfirst --- выравнивать по центру только первую строку (не рекомендуется)
+% raggedleft  --- выравнивать по правому краю
+% raggedright --- выравнивать по левому краю
+\newcommand{\tabjust}{justified}
+
+% Разделитель записи «Таблица #» и названия таблицы
+\newcommand{\tablabelsep}{~\cyrdash\ }
+
+%%% Настройки форматирования таблицы `split`
+
+% Положение названия таблицы:
+% \centering   --- выравнивать по центру
+% \raggedleft  --- выравнивать по правому краю
+% \raggedright --- выравнивать по левому краю
+\newcommand{\splitformatlabel}{\raggedleft}
+
+% Положение текста подписи:
+% \centering   --- выравнивать по центру
+% \raggedleft  --- выравнивать по правому краю
+% \raggedright --- выравнивать по левому краю
+\newcommand{\splitformattext}{\raggedright}
+
+%% Подпись рисунков %%
+%Разделитель записи «Рисунок #» и названия рисунка
+\newcommand{\figlabelsep}{~\cyrdash\ }  % (ГОСТ 2.105, 4.3.1)
+                                        % "--- здесь не работает
+
+%%% Цвета гиперссылок %%%
+% Latex color definitions: http://latexcolor.com/
+\definecolor{linkcolor}{rgb}{0.9,0,0}
+\definecolor{citecolor}{rgb}{0,0.6,0}
+\definecolor{urlcolor}{rgb}{0,0,1}
+%\definecolor{linkcolor}{rgb}{0,0,0} %black
+%\definecolor{citecolor}{rgb}{0,0,0} %black
+%\definecolor{urlcolor}{rgb}{0,0,0} %black
+
+
+%%%% ===== БЫВШИЙ common/newnames.tex ===== %%%%
+% Новые переменные, которые могут использоваться во всём проекте
+% ГОСТ 7.0.11-2011
+% 9.2 Оформление текста автореферата диссертации
+% 9.2.1 Общая характеристика работы включает в себя следующие основные структурные
+% элементы:
+% актуальность темы исследования;
+\newcommand{\actualityTXT}{Актуальность темы.}
+% степень ее разработанности;
+\newcommand{\progressTXT}{Степень разработанности темы.}
+% цели и задачи;
+\newcommand{\aimTXT}{Целью}
+\newcommand{\tasksTXT}{задачи}
+% научную новизну;
+\newcommand{\noveltyTXT}{Научная новизна:}
+% теоретическую и практическую значимость работы;
+%\newcommand{\influenceTXT}{Теоретическая и практическая значимость}
+% или чаще используют просто
+\newcommand{\influenceTXT}{Практическая значимость}
+% методологию и методы исследования;
+\newcommand{\methodsTXT}{Методология и методы исследования.}
+% положения, выносимые на защиту;
+\newcommand{\defpositionsTXT}{Основные положения, выносимые на~защиту:}
+% степень достоверности и апробацию результатов.
+\newcommand{\reliabilityTXT}{Достоверность}
+\newcommand{\probationTXT}{Апробация работы.}
+
+\newcommand{\contributionTXT}{Личный вклад.}
+\newcommand{\publicationsTXT}{Публикации.}
+
+
+%%% Заголовки библиографии:
+
+% для автореферата:
+\newcommand{\bibtitleauthor}{Публикации автора по теме диссертации}
+
+% для стиля библиографии `\insertbiblioauthorgrouped`
+\newcommand{\bibtitleauthorvak}{В изданиях из списка ВАК РФ}
+\newcommand{\bibtitleauthorscopus}{В изданиях, входящих в международную базу цитирования Scopus}
+\newcommand{\bibtitleauthorwos}{В изданиях, входящих в международную базу цитирования Web of Science}
+\newcommand{\bibtitleauthorother}{В прочих изданиях}
+\newcommand{\bibtitleauthorconf}{В сборниках трудов конференций}
+\newcommand{\bibtitleauthorpatent}{Зарегистрированные патенты}
+\newcommand{\bibtitleauthorprogram}{Зарегистрированные программы для ЭВМ}
+
+% для стиля библиографии `\insertbiblioauthorimportant`:
+\newcommand{\bibtitleauthorimportant}{Наиболее значимые \protect\MakeLowercase\bibtitleauthor}
+
+% для списка литературы в диссертации и списка чужих работ в автореферате:
+\newcommand{\bibtitlefull}{Список литературы} % (ГОСТ Р 7.0.11-2011, 4)
+
+
+%%%% ===== БЫВШИЙ common/kit.tex (состав комплекта, буквы приложений) ===== %%%%
+% \makeatletter разрешает символ @ в именах команд (нужно для внутренних команд).
+
+%%% Буквы приложений по номеру позиции (ГОСТ 2.105: без Ё, З, Й, О, Ч, Ь, Ы, Ъ) %%%
+\csdef{kit@L@1}{А}   \csdef{kit@L@2}{Б}   \csdef{kit@L@3}{В}   \csdef{kit@L@4}{Г}
+\csdef{kit@L@5}{Д}   \csdef{kit@L@6}{Е}   \csdef{kit@L@7}{Ж}   \csdef{kit@L@8}{И}
+\csdef{kit@L@9}{К}   \csdef{kit@L@10}{Л}  \csdef{kit@L@11}{М}  \csdef{kit@L@12}{Н}
+\csdef{kit@L@13}{П}  \csdef{kit@L@14}{Р}  \csdef{kit@L@15}{С}  \csdef{kit@L@16}{Т}
+\csdef{kit@L@17}{У}  \csdef{kit@L@18}{Ф}  \csdef{kit@L@19}{Х}  \csdef{kit@L@20}{Ц}
+\csdef{kit@L@21}{Ш}  \csdef{kit@L@22}{Щ}  \csdef{kit@L@23}{Э}  \csdef{kit@L@24}{Ю}
+\csdef{kit@L@25}{Я}
+% Буква по номеру: \KitLetter{2} --- Б. \csname имя\endcsname --- команда по имени.
+\newcommand{\KitLetter}[1]{\csname kit@L@#1\endcsname}
+
+\newcounter{kitpos}     % номер текущей позиции при разборе списка
+
+%%% Приложения пояснительной записки по порядку %%%
+% \PZAppendices{antiplagiat, tz, rsp, listings}
+% Элементы списка:
+%   antiplagiat --- справка о проверке на заимствования (файл PZ/antiplagiat.pdf,
+%                   если его нет --- страница-заглушка);
+%   tz, tp, rd, ro, rsp --- документы комплекта (с титульными листами и текстом);
+%   любое другое имя (например, listings) --- обычное приложение студента:
+%                   файл PZ/<имя>.tex с текстом приложения.
+% Буквы назначаются по порядку: А, Б, В, ...
+% \kit@pzlist хранит сам список (его читает вложение приложений в ПЗ);
+% \csedef --- присвоить команде значение, раскрыв его (\thekitpos становится числом);
+% \forcsvlist --- команда etoolbox: вызывает обработчик для каждого элемента списка.
+\newcommand{\kit@pzlist}{}
+\newcommand{\kit@regpos}[1]{\stepcounter{kitpos}\csedef{kit@pos@#1}{\thekitpos}}
+\newcommand{\PZAppendices}[1]{%
+  \renewcommand{\kit@pzlist}{#1}%
+  \setcounter{kitpos}{0}%
+  \forcsvlist{\kit@regpos}{#1}%
+}
+
+%%% Приложения документа-родителя: \DocChildren{rd}{ro, rsp} %%%
+% Нужно, если РД входит в комплект и в нём РО и РСП оформляются своими
+% приложениями. В ПЗ они получат буквы вида Г.1, Г.2 (Г --- буква РД), а в
+% отдельно собираемом РД --- А, Б.
+\newcommand{\kit@parent}{}
+\newcommand{\kit@regchild}[1]{%
+  \stepcounter{kitpos}%
+  \csedef{kit@cpos@#1}{\thekitpos}%
+  \csedef{kit@parent@#1}{\kit@parent}%
+}
+\newcommand{\DocChildren}[2]{%
+  \setcounter{kitpos}{0}%
+  \renewcommand{\kit@parent}{#1}%
+  \forcsvlist{\kit@regchild}{#2}%
+}
+
+%%% Буква приложения для документа #1 с учётом состава комплекта %%%
+%  - документ собирается отдельно (он главный) или лежит прямо в списке
+%    \PZAppendices --- буква по порядку в списке (нет в списке --- А);
+%  - документ задан как приложение документа-родителя (\DocChildren): если
+%    главный документ --- сам родитель, то А, Б, ...; иначе <буква родителя>.<номер>.
+% \ifcsname ... \endcsname --- «существует ли команда с таким именем»: раскрываемая
+% проверка, поэтому \DocLetter можно использовать в \typeout и в номерах рисунков.
+\newcommand{\DocLetter}[1]{%
+  \ifcsname kit@parent@#1\endcsname
+    \ifcsname doc@isroot@\csname kit@parent@#1\endcsname\endcsname
+      \KitLetter{\csname kit@cpos@#1\endcsname}%
+    \else
+      \ifcsname kit@pos@\csname kit@parent@#1\endcsname\endcsname
+        \DocLetter{\csname kit@parent@#1\endcsname}.\csname kit@cpos@#1\endcsname
+      \else
+        \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
+      \fi
+    \fi
+  \else
+    \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
+  \fi
+}
+
+
+%%%% ===== ДАННЫЕ СТУДЕНТА ===== %%%%
+% Файл данных читается как обычный пользовательский текст: символ @ в нём не буква.
+\makeatother
+\input{common/data}             % ДАННЫЕ СТУДЕНТА (на шаге 4 переедет в settings.tex)
 \makeatletter
-\DocSetRoot{\vkr@doc}            % главный документ сборки
+
+
+%%%% ===== БЫВШИЙ common/fonts.tex ===== %%%%
+%%% Кодировки и шрифты %%%
+\ifxetexorluatex
+    % Язык по-умолчанию русский с поддержкой приятных команд пакета babel
+    \setmainlanguage[babelshorthands=true]{russian}
+    % Дополнительный язык = английский (в американской вариации по-умолчанию)
+    \setotherlanguage{english}
+
+    % Проверка существования шрифтов. Недоступна в pdflatex
+    \ifnumequal{\value{fontfamily}}{1}{
+        \IfFontExistsTF{Times New Roman}{}{\setcounter{fontfamily}{0}}
+    }{}
+    \ifnumequal{\value{fontfamily}}{2}{
+        \IfFontExistsTF{LiberationSerif}{}{\setcounter{fontfamily}{0}}
+    }{}
+
+    \ifnumequal{\value{fontfamily}}{0}{% Семейство шрифтов CMU. Используется как fallback
+        \setmonofont[
+          BoldFont={cmuntb.otf},
+          ItalicFont={cmunit.otf},
+          BoldItalicFont={cmuntx.otf}
+        ]{cmuntt.otf} % {CMU Typewriter Text} % моноширинный шрифт
+        \newfontfamily\cyrillicfonttt[
+          BoldFont={cmuntb.otf},
+          ItalicFont={cmunit.otf},
+          BoldItalicFont={cmuntx.otf}
+        ]{cmuntt.otf} % {CMU Typewriter Text} % моноширинный шрифт для кириллицы
+        \defaultfontfeatures{Ligatures=TeX}   % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
+        \setmainfont[
+          SlantedFont={cmunsl.otf},
+          BoldSlantedFont={cmunbl.otf},
+          BoldFont={cmunbx.otf},
+          ItalicFont={cmunti.otf},
+          BoldItalicFont={cmunbi.otf}
+        ]{cmunrm.otf} % {CMU Serif}           % Шрифт с засечками
+        \newfontfamily\cyrillicfont[
+          SlantedFont={cmunsl.otf},
+          BoldSlantedFont={cmunbl.otf},
+          BoldFont={cmunbx.otf},
+          ItalicFont={cmunti.otf},
+          BoldItalicFont={cmunbi.otf}
+        ]{cmunrm.otf}   % {CMU Serif}         % Шрифт с засечками для кириллицы
+        \setsansfont[
+          BoldFont={cmunsx.otf},
+          ItalicFont={cmunsi.otf},
+          BoldItalicFont={cmunso.otf}
+        ]{cmunss.otf} % {CMU Sans Serif}      % Шрифт без засечек
+        \newfontfamily\cyrillicfontsf[
+          BoldFont={cmunsx.otf},
+          ItalicFont={cmunsi.otf},
+          BoldItalicFont={cmunso.otf}
+        ]{cmunss.otf} % {CMU Sans Serif}      % Шрифт без засечек для кириллицы
+    }
+
+    \ifnumequal{\value{fontfamily}}{1}{                    % Семейство MS шрифтов
+        \setmonofont{Courier New}                          % моноширинный шрифт
+        \newfontfamily\cyrillicfonttt{Courier New}         % моноширинный шрифт для кириллицы
+        \defaultfontfeatures{Ligatures=TeX}                % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
+        \setmainfont{Times New Roman}                      % Шрифт с засечками
+        \newfontfamily\cyrillicfont{Times New Roman}       % Шрифт с засечками для кириллицы
+        \setsansfont{Arial}                                % Шрифт без засечек
+        \newfontfamily\cyrillicfontsf{Arial}               % Шрифт без засечек для кириллицы
+    }
+
+    \ifnumequal{\value{fontfamily}}{2}{                    % Семейство шрифтов Liberation (https://pagure.io/liberation-fonts)
+        \setmonofont{LiberationMono}[Scale=0.87] % моноширинный шрифт
+        \newfontfamily\cyrillicfonttt{LiberationMono}[     % моноширинный шрифт для кириллицы
+            Scale=0.87]
+        \defaultfontfeatures{Ligatures=TeX}                % стандартные лигатуры TeX, замены нескольких дефисов на тире и т. п. Настройки моноширинного шрифта должны идти до этой строки, чтобы при врезках кода программ в коде не применялись лигатуры и замены дефисов
+        \setmainfont{LiberationSerif}                      % Шрифт с засечками
+        \newfontfamily\cyrillicfont{LiberationSerif}       % Шрифт с засечками для кириллицы
+        \setsansfont{LiberationSans}                       % Шрифт без засечек
+        \newfontfamily\cyrillicfontsf{LiberationSans}      % Шрифт без засечек для кириллицы
+    }
+
+\fi
+
+
+%%%% ===== БЫВШИЙ common/styles.tex ===== %%%%
+%%% Шаблон %%%
+\DeclareRobustCommand{\fixme}{\textcolor{red}}  % решаем проблему превращения
+                                % названия цвета в результате \MakeUppercase,
+                                % http://tex.stackexchange.com/a/187930,
+                                % \DeclareRobustCommand protects \fixme
+                                % from expanding inside \MakeUppercase
+\AtBeginDocument{%
+    \setlength{\parindent}{2.5em}                   % Абзацный отступ. Должен быть одинаковым по всему тексту и равен пяти знакам (ГОСТ Р 7.0.11-2011, 5.3.7).
+}
+
+%%% Таблицы %%%
+\DeclareCaptionLabelSeparator{tabsep}{\tablabelsep} % нумерация таблиц
+\DeclareCaptionFormat{split}{\splitformatlabel#1\par\splitformattext#3}
+
+\captionsetup[table]{
+        format=\tabformat,                % формат подписи (plain|hang)
+        font=normal,                      % нормальные размер, цвет, стиль шрифта
+        skip=.0pt,                        % отбивка под подписью
+        parskip=.0pt,                     % отбивка между параграфами подписи
+        position=above,                   % положение подписи
+        justification=\tabjust,           % центровка
+        indent=\tabindent,                % смещение строк после первой
+        labelsep=tabsep,                  % разделитель
+        singlelinecheck=\tabsinglecenter, % не выравнивать по центру, если умещается в одну строку
+}
+
+%%% Рисунки %%%
+\DeclareCaptionLabelSeparator{figsep}{\figlabelsep} % нумерация рисунков
+
+\captionsetup[figure]{
+        format=plain,                     % формат подписи (plain|hang)
+        font=normal,                      % нормальные размер, цвет, стиль шрифта
+        skip=.0pt,                        % отбивка под подписью
+        parskip=.0pt,                     % отбивка между параграфами подписи
+        position=below,                   % положение подписи
+        singlelinecheck=true,             % выравнивание по центру, если умещается в одну строку
+        justification=centerlast,         % центровка
+        labelsep=figsep,                  % разделитель
+}
+
+%%% Подписи подрисунков %%%
+\DeclareCaptionSubType{figure}
+\renewcommand\thesubfigure{\asbuk{subfigure}} % нумерация подрисунков
+\DeclareCaptionFont{norm}{\fontsize{14pt}{16pt}\selectfont}
+\newcommand{\subfigureskip}{0.pt}
+
+\captionsetup[subfloat]{
+        labelfont=norm,                 % нормальный размер подписей подрисунков
+        textfont=norm,                  % нормальный размер подписей подрисунков
+        labelsep=space,                 % разделитель
+        labelformat=brace,              % одна скобка справа от номера
+        justification=centering,        % центровка
+        singlelinecheck=true,           % выравнивание по центру, если умещается в одну строку
+        skip=\subfigureskip,            % отбивка над подписью
+        parskip=.0pt,                   % отбивка между параграфами подписи
+        position=below,                 % положение подписи
+}
+
+%%% Настройки ссылок на рисунки, таблицы и др. %%%
+% Фикс проблемы со ссылками \subcaptionref в необновлённом TeXLive 2025 и memoir
+\@ifclasslater{memoir}{2025/09/22}{%
+% Считаем, что версии memoir новее будут взаимодействовать с amsmath и label корректнее
+}{
+  \@ifclasslater{memoir}{2025/03/10}{%
+  % Эта версия memoir некорректно взаимодействует с обновлённым amsmath
+    \renewcommand{\memsubfig@captionpar}[2]{%
+      \parbox[t]{#1}{\let\label=\memsub@label\@subcapsize\@contsubcstyle #2}}
+  }{}
+}
+% Фикс проблемы со ссылками пакета subcaption и обновлённого amsmath
+\@ifpackagelater{amsmath}{2025/01/11}{
+% https://tex.stackexchange.com/a/746030
+  \patchcmd\caption@subtypehook{\let\label\subcaption@label}
+    {\let\label\subcaption@label\let\ltx@label\subcaption@label}{}{\fail}
+}{}
+
+% команды \cref...format отвечают за форматирование при помощи команды \cref
+% команды \labelcref...format отвечают за форматирование при помощи команды \labelcref
+
+\crefdefaultlabelformat{#2#1#3}
+
+% Уравнение
+\crefformat{equation}{(#2#1#3)} % одиночная ссылка с приставкой
+\labelcrefformat{equation}{(#2#1#3)} % одиночная ссылка без приставки
+\crefrangeformat{equation}{(#3#1#4) \cyrdash~(#5#2#6)} % диапазон ссылок с приставкой
+\labelcrefrangeformat{equation}{(#3#1#4) \cyrdash~(#5#2#6)} % диапазон ссылок без приставки
+\crefmultiformat{equation}{(#2#1#3)}{ и~(#2#1#3)}{, (#2#1#3)}{ и~(#2#1#3)} % перечисление ссылок с приставкой
+\labelcrefmultiformat{equation}{(#2#1#3)}{ и~(#2#1#3)}{, (#2#1#3)}{ и~(#2#1#3)} % перечисление без приставки
+
+% Подуравнение
+\crefformat{subequation}{(#2#1#3)} % одиночная ссылка с приставкой
+\labelcrefformat{subequation}{(#2#1#3)} % одиночная ссылка без приставки
+\crefrangeformat{subequation}{(#3#1#4) \cyrdash~(#5#2#6)} % диапазон ссылок с приставкой
+\labelcrefrangeformat{subequation}{(#3#1#4) \cyrdash~(#5#2#6)} % диапазон ссылок без приставки
+\crefmultiformat{subequation}{(#2#1#3)}{ и~(#2#1#3)}{, (#2#1#3)}{ и~(#2#1#3)} % перечисление ссылок с приставкой
+\labelcrefmultiformat{subequation}{(#2#1#3)}{ и~(#2#1#3)}{, (#2#1#3)}{ и~(#2#1#3)} % перечисление без приставки
+
+% Глава
+\crefformat{chapter}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{chapter}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{chapter}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{chapter}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{chapter}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{chapter}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Параграф
+\crefformat{section}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{section}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{section}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{section}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{section}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{section}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Приложение
+\crefformat{appendix}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{appendix}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{appendix}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{appendix}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{appendix}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{appendix}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Рисунок
+\crefformat{figure}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{figure}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{figure}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{figure}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{figure}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{figure}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Таблица
+\crefformat{table}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{table}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{table}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{table}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{table}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{table}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Листинг
+\crefformat{lstlisting}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{lstlisting}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{lstlisting}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{lstlisting}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{lstlisting}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{lstlisting}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+% Листинг
+\crefformat{ListingEnv}{#2#1#3} % одиночная ссылка с приставкой
+\labelcrefformat{ListingEnv}{#2#1#3} % одиночная ссылка без приставки
+\crefrangeformat{ListingEnv}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок с приставкой
+\labelcrefrangeformat{ListingEnv}{#3#1#4 \cyrdash~#5#2#6} % диапазон ссылок без приставки
+\crefmultiformat{ListingEnv}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление ссылок с приставкой
+\labelcrefmultiformat{ListingEnv}{#2#1#3}{ и~#2#1#3}{, #2#1#3}{ и~#2#1#3} % перечисление без приставки
+
+%%% Настройки гиперссылок %%%
+\ifluatex
+    \hypersetup{
+        unicode,                % Unicode encoded PDF strings
+    }
+\fi
+
+\hypersetup{
+    linktocpage=true,           % ссылки с номера страницы в оглавлении, списке таблиц и списке рисунков
+%    linktoc=all,                % both the section and page part are links
+%    pdfpagelabels=false,        % set PDF page labels (true|false)
+    plainpages=false,           % Forces page anchors to be named by the Arabic form  of the page number, rather than the formatted form
+    colorlinks,                 % ссылки отображаются раскрашенным текстом, а не раскрашенным прямоугольником, вокруг текста
+    linkcolor={linkcolor},      % цвет ссылок типа ref, eqref и подобных
+    citecolor={citecolor},      % цвет ссылок-цитат
+    urlcolor={urlcolor},        % цвет гиперссылок
+%    hidelinks,                  % Hide links (removing color and border)
+    pdftitle={\workTitle},      % Заголовок
+    pdfauthor={\studentFio},    % Автор
+    pdfsubject={\directionName},% Тема
+%    pdfcreator={Создатель},     % Создатель, Приложение
+%    pdfproducer={Производитель},% Производитель, Производитель PDF
+    pdfkeywords={\keywords},    % Ключевые слова
+    pdflang={ru},
+}
+%%% Списки %%%
+% Используем короткое тире (endash) для ненумерованных списков (ГОСТ 2.105-95, пункт 4.1.7, требует дефиса, но так лучше смотрится)
+\renewcommand{\labelitemi}{\normalfont\bfseries{--}}
+
+% Перечисление строчными буквами латинского алфавита (ГОСТ 2.105-95, 4.1.7)
+%\renewcommand{\theenumi}{\alph{enumi}}
+%\renewcommand{\labelenumi}{\theenumi)}
+
+% Перечисление строчными буквами русского алфавита (ГОСТ 2.105-95, 4.1.7)
+\AddEnumerateCounter{\asbuk}{\russian@alph}{щ}      % Управляем списками/перечислениями через пакет enumitem, а он 'не знает' про asbuk, потому 'учим' его
+%\renewcommand{\theenumi}{\asbuk{enumi}} %первый уровень нумерации
+%\renewcommand{\labelenumi}{\theenumi)} %первый уровень нумерации
+\renewcommand{\theenumii}{\asbuk{enumii}} %второй уровень нумерации
+\renewcommand{\labelenumii}{\theenumii)} %второй уровень нумерации
+\renewcommand{\theenumiii}{\arabic{enumiii}} %третий уровень нумерации
+\renewcommand{\labelenumiii}{\theenumiii)} %третий уровень нумерации
+
+\setlist{nosep,%                                    % Единый стиль для всех списков (пакет enumitem), без дополнительных интервалов.
+    labelindent=\parindent,leftmargin=*%            % Каждый пункт, подпункт и перечисление записывают с абзацного отступа (ГОСТ 2.105-95, 4.1.8)
+}
+
+%%% Правильная нумерация приложений, рисунков и формул %%%
+%% По ГОСТ 2.105, п. 4.3.8 Приложения обозначают заглавными буквами русского алфавита,
+%% начиная с А, за исключением букв Ё, З, Й, О, Ч, Ь, Ы, Ъ.
+%% Здесь также переделаны все нумерации русскими буквами.
+\ifxetexorluatex
+    \def\russian@Alph#1{\ifcase#1\or
+       А\or Б\or В\or Г\or Д\or Е\or Ж\or
+       И\or К\or Л\or М\or Н\or
+       П\or Р\or С\or Т\or У\or Ф\or Х\or
+       Ц\or Ш\or Щ\or Э\or Ю\or Я\else\xpg@ill@value{#1}{russian@Alph}\fi}
+    \def\russian@alph#1{\ifcase#1\or
+       а\or б\or в\or г\or д\or е\or ж\or
+       и\or к\or л\or м\or н\or
+       п\or р\or с\or т\or у\or ф\or х\or
+       ц\or ш\or щ\or э\or ю\or я\else\xpg@ill@value{#1}{russian@alph}\fi}
+    \def\cyr@Alph#1{\ifcase#1\or
+        А\or Б\or В\or Г\or Д\or Е\or Ж\or
+        И\or К\or Л\or М\or Н\or
+        П\or Р\or С\or Т\or У\or Ф\or Х\or
+        Ц\or Ш\or Щ\or Э\or Ю\or Я\else\xpg@ill@value{#1}{cyr@Alph}\fi}
+    \def\cyr@alph#1{\ifcase#1\or
+        а\or б\or в\or г\or д\or е\or ж\or
+        и\or к\or л\or м\or н\or
+        п\or р\or с\or т\or у\or ф\or х\or
+        ц\or ш\or щ\or э\or ю\or я\else\xpg@ill@value{#1}{cyr@alph}\fi}
+\fi
+
+
+%%http://www.linux.org.ru/forum/general/6993203#comment-6994589 (используется totcount)
+\def\formtotal#1#2#3#4#5{%
+    \newcount\@c
+    \@c\totvalue{#1}\relax
+    \newcount\@last
+    \newcount\@pnul
+    \@last\@c\relax
+    \divide\@last 10
+    \@pnul\@last\relax
+    \divide\@pnul 10
+    \multiply\@pnul-10
+    \advance\@pnul\@last
+    \multiply\@last-10
+    \advance\@last\@c
+    #2%
+    \ifnum\@pnul=1#5\else%
+    \ifcase\@last#5\or#3\or#4\or#4\or#4\else#5\fi
+    \fi
+}
+
+\newcommand{\formbytotal}[5]{\total{#1}~\formtotal{#1}{#2}{#3}{#4}{#5}}
+
+%%% Команды рецензирования %%%
+\ifboolexpr{ (test {\ifnumequal{\value{draft}}{1}}) or (test {\ifnumequal{\value{showmarkup}}{1}})}{
+        \newrobustcmd{\todo}[1]{\textcolor{red}{#1}}
+        \newrobustcmd{\note}[2][]{\ifstrempty{#1}{#2}{\textcolor{#1}{#2}}}
+        \newenvironment{commentbox}[1][]%
+        {\ifstrempty{#1}{}{\color{#1}}}%
+        {}
+}{
+        \newrobustcmd{\todo}[1]{}
+        \newrobustcmd{\note}[2][]{}
+        \excludecomment{commentbox}
+}
+
+
+
+%%%% ===== БЫВШИЙ common/styles-doc.tex ===== %%%%
+%%% Переопределение именований, если иначе не сработает %%%
+%\gappto\captionsrussian{
+%    \renewcommand{\chaptername}{Глава}
+%    \renewcommand{\appendixname}{Приложение} % (ГОСТ Р 7.0.11-2011, 5.7)
+%}
+
+%%% Изображения %%%
+\graphicspath{{images/}{PZ/images/}{TZ/images/}{TP/images/}{RD/images/}{RO/images/}{RSP/images/}} % Пути к изображениям
+
+%%% Интервалы %%%
+%% По ГОСТ Р 7.0.11-2011, пункту 5.3.6 требуется полуторный интервал
+%% Реализация средствами класса (на основе setspace) ближе к типографской классике.
+%% И правит сразу и в таблицах (если со звёздочкой)
+%\DoubleSpacing*     % Двойной интервал
+\OnehalfSpacing*    % Полуторный интервал
+%\setSpacing{1.42}   % Полуторный интервал, подобный Ворду (возможно, стоит включать вместе с предыдущей строкой)
+
+%%% Макет страницы %%%
+% Выставляем значения полей (ГОСТ 7.0.11-2011, 5.3.7)
+\geometry{a4paper, top=2cm, bottom=2cm, left=2.5cm, right=1cm, nofoot, nomarginpar} %, heightrounded, showframe
+\setlength{\topskip}{0pt}   %размер дополнительного верхнего поля
+\setlength{\footskip}{12.3pt} % снимет warning, согласно https://tex.stackexchange.com/a/334346
+
+%%% Выравнивание и переносы %%%
+%% http://tex.stackexchange.com/questions/241343/what-is-the-meaning-of-fussy-sloppy-emergencystretch-tolerance-hbadness
+%% http://www.latex-community.org/forum/viewtopic.php?p=70342#p70342
+\tolerance 1414
+\hbadness 1414
+\emergencystretch 1.5em % В случае проблем регулировать в первую очередь
+\hfuzz 0.3pt
+\vfuzz \hfuzz
+%\raggedbottom
+%\sloppy                 % Избавляемся от переполнений
+\clubpenalty=10000      % Запрещаем разрыв страницы после первой строки абзаца
+\widowpenalty=10000     % Запрещаем разрыв страницы после последней строки абзаца
+\brokenpenalty=4991     % Ограничение на разрыв страницы, если строка заканчивается переносом
+
+%%% Блок управления параметрами для выравнивания заголовков в тексте %%%
+\newlength{\otstuplen}
+\setlength{\otstuplen}{\theotstup\parindent}
+\ifnumequal{\value{headingalign}}{0}{% выравнивание заголовков в тексте
+    \newcommand{\hdngalign}{\centering}                % по центру
+    \newcommand{\hdngaligni}{}% по центру
+    \setlength{\otstuplen}{0pt}
+}{%
+    \newcommand{\hdngalign}{}                 % по левому краю
+    \newcommand{\hdngaligni}{\hspace{\otstuplen}}      % по левому краю
+} % В обоих случаях вроде бы без переноса, как и надо (ГОСТ Р 7.0.11-2011, 5.3.5)
+
+%%% Оглавление %%%
+\renewcommand{\cftchapterdotsep}{\cftdotsep}                % отбивка точками до номера страницы начала главы/раздела
+
+%% Переносить слова в заголовке не допускается (ГОСТ Р 7.0.11-2011, 5.3.5). Заголовки в оглавлении должны точно повторять заголовки в тексте (ГОСТ Р 7.0.11-2011, 5.2.3). Прямого указания на запрет переносов в оглавлении нет, но по той же логике невнесения искажений в смысл, лучше в оглавлении не переносить:
+\setrmarg{2.55em plus1fil}                             %To have the (sectional) titles in the ToC, etc., typeset ragged right with no hyphenation
+\renewcommand{\cftchapterpagefont}{\normalfont}        % нежирные номера страниц у глав в оглавлении
+\renewcommand{\cftchapterleader}{\cftdotfill{\cftchapterdotsep}}% нежирные точки до номеров страниц у глав в оглавлении
+%\renewcommand{\cftchapterfont}{}                       % нежирные названия глав в оглавлении
+
+\ifnumgreater{\value{headingdelim}}{0}{%
+    \renewcommand\cftchapteraftersnum{.\space}       % добавляет точку с пробелом после номера раздела в оглавлении
+}{}
+\ifnumgreater{\value{headingdelim}}{1}{%
+    \renewcommand\cftsectionaftersnum{.\space}       % добавляет точку с пробелом после номера подраздела в оглавлении
+    \renewcommand\cftsubsectionaftersnum{.\space}    % добавляет точку с пробелом после номера подподраздела в оглавлении
+    \renewcommand\cftsubsubsectionaftersnum{.\space} % добавляет точку с пробелом после номера подподподраздела в оглавлении
+    \AfterEndPreamble{% без этого polyglossia сама всё переопределяет
+        \setsecnumformat{\csname the#1\endcsname.\space}
+    }
+}{%
+    \AfterEndPreamble{% без этого polyglossia сама всё переопределяет
+        \setsecnumformat{\csname the#1\endcsname\quad}
+    }
+}
+
+\renewcommand*{\cftappendixname}{\appendixname\space} % Слово Приложение в оглавлении
+
+%%% Колонтитулы %%%
+% Колонтитулы по образцу ВКР кафедры: вверху по центру код документа комплекта
+% (\DocHeader, см. common/docs.tex), внизу по центру номер страницы
+\makeevenhead{plain}{}{\DocHeader}{}
+\makeoddhead{plain}{}{\DocHeader}{}
+\makeevenfoot{plain}{}{\rmfamily\thepage}{}
+\makeoddfoot{plain}{}{\rmfamily\thepage}{}
+\pagestyle{plain}
+
+%%% добавить Стр. над номерами страниц в оглавлении
+%%% http://tex.stackexchange.com/a/306950
+\newif\ifendTOC
+
+\newcommand*{\tocheader}{
+\ifnumequal{\value{pgnum}}{1}{%
+    \ifendTOC\else\hbox to \linewidth%
+      {\noindent{}~\hfill{Стр.}}\par%
+      \ifnumless{\value{page}}{3}{}{%
+        \vspace{0.5\onelineskip}
+      }
+      \afterpage{\tocheader}
+    \fi%
+}{}%
+}%
+
+%%% Оформление заголовков глав, разделов, подразделов %%%
+%% Работа должна быть выполнена ... размером шрифта 12-14 пунктов (ГОСТ Р 7.0.11-2011, 5.3.8). То есть не должно быть надписей шрифтом более 14. Так и поставим.
+%% Эти установки будут давать одинаковый результат независимо от выбора базовым шрифтом 12 пт или 14 пт
+\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont\bfseries}
+
+\makechapterstyle{thesisgost}{%
+    \chapterstyle{default}
+    \setlength{\beforechapskip}{0pt}
+    \setlength{\midchapskip}{0pt}
+    \setlength{\afterchapskip}{\theintvl\curtextsize}
+    \renewcommand*{\chapnamefont}{\basegostsectionfont}
+    \renewcommand*{\chapnumfont}{\basegostsectionfont}
+    \renewcommand*{\chaptitlefont}{\basegostsectionfont}
+    \renewcommand*{\chapterheadstart}{}
+    \ifnumgreater{\value{headingdelim}}{0}{%
+        \renewcommand*{\afterchapternum}{.\space}   % добавляет точку с пробелом после номера раздела
+    }{%
+        \renewcommand*{\afterchapternum}{\quad}     % добавляет \quad после номера раздела
+    }
+    \renewcommand*{\printchapternum}{\hdngaligni\hdngalign\chapnumfont \thechapter}
+    \renewcommand*{\printchaptername}{}
+    \renewcommand*{\printchapternonum}{\hdngaligni\hdngalign}
+}
+
+\makechapterstyle{thesisgostchapname}{%
+    \chapterstyle{thesisgost}
+    \renewcommand*{\printchapternum}{\chapnumfont \thechapter}
+    \renewcommand*{\printchaptername}{\hdngaligni\hdngalign\chapnamefont \@chapapp} %
+}
+
+\chapterstyle{thesisgost}
+
+\setsecheadstyle{\basegostsectionfont\hdngalign}
+\setsecindent{\otstuplen}
+
+\setsubsecheadstyle{\basegostsectionfont\hdngalign}
+\setsubsecindent{\otstuplen}
+
+\setsubsubsecheadstyle{\basegostsectionfont\hdngalign}
+\setsubsubsecindent{\otstuplen}
+
+\sethangfrom{\noindent #1} %все заголовки подразделов центрируются с учетом номера, как block
+
+\ifnumequal{\value{chapstyle}}{1}{%
+    \chapterstyle{thesisgostchapname}
+    \renewcommand*{\cftchaptername}{\chaptername\space} % будет вписано слово Глава перед каждым номером раздела в оглавлении
+}{}%
+
+%%% Интервалы между заголовками
+\setbeforesecskip{\theintvl\curtextsize}% Заголовки отделяют от текста сверху и снизу тремя интервалами (ГОСТ Р 7.0.11-2011, 5.3.5).
+\setaftersecskip{\theintvl\curtextsize}
+\setbeforesubsecskip{\theintvl\curtextsize}
+\setaftersubsecskip{\theintvl\curtextsize}
+\setbeforesubsubsecskip{\theintvl\curtextsize}
+\setaftersubsubsecskip{\theintvl\curtextsize}
+
+%%% Вертикальные интервалы глав (\chapter) в оглавлении как и у заголовков
+% раскомментировать следующие 2
+% \setlength{\cftbeforechapterskip}{0pt plus 0pt}   % ИЛИ эти 2 строки из учебника
+% \renewcommand*{\insertchapterspace}{}
+% или эту
+% \renewcommand*{\cftbeforechapterskip}{0em}
+
+
+%%% Блок дополнительного управления размерами заголовков
+\ifnumequal{\value{headingsize}}{1}{% Пропорциональные заголовки и базовый шрифт 14 пт
+    \renewcommand{\basegostsectionfont}{\large\bfseries}
+    \renewcommand*{\chapnamefont}{\Large\bfseries}
+    \renewcommand*{\chapnumfont}{\Large\bfseries}
+    \renewcommand*{\chaptitlefont}{\Large\bfseries}
+}{}
+
+%%% Счётчики %%%
+
+%% Упрощённые настройки шаблона диссертации: нумерация формул, таблиц, рисунков
+\ifnumequal{\value{contnumeq}}{1}{%
+    \counterwithout{equation}{chapter} % Убираем связанность номера формулы с номером главы/раздела
+}{}
+\ifnumequal{\value{contnumfig}}{1}{%
+    \counterwithout{figure}{chapter}   % Убираем связанность номера рисунка с номером главы/раздела
+}{}
+\ifnumequal{\value{contnumtab}}{1}{%
+    \counterwithout{table}{chapter}    % Убираем связанность номера таблицы с номером главы/раздела
+}{}
+
+\AfterEndPreamble{
+%% регистрируем счётчики в системе totcounter
+    \regtotcounter{totalcount@figure}
+    \regtotcounter{totalcount@table}       % Если иным способом поставить в преамбуле то ошибка в числе таблиц
+    \regtotcounter{TotPages}               % Если иным способом поставить в преамбуле то ошибка в числе страниц
+    \newtotcounter{totalappendix}
+    \newtotcounter{totalchapter}
+}
+
+
+%%%% ===== БЫВШИЙ common/userstyles.tex ===== %%%%
+% для вертикального центрирования ячеек в tabulary
+\def\zz{\ifx\[$\else\aftergroup\zzz\fi}
+%$ \] % <-- чиним подсветку синтаксиса в некоторых редакторах
+\def\zzz{\setbox0\lastbox
+\dimen0\dimexpr\extrarowheight + \ht0-\dp0\relax
+\setbox0\hbox{\raise-.5\dimen0\box0}%
+\ht0=\dimexpr\ht0+\extrarowheight\relax
+\dp0=\dimexpr\dp0+\extrarowheight\relax
+\box0
+}
+
+\lstdefinelanguage{Renhanced}%
+{keywords={abbreviate,abline,abs,acos,acosh,action,add1,add,%
+        aggregate,alias,Alias,alist,all,anova,any,aov,aperm,append,apply,%
+        approx,approxfun,apropos,Arg,args,array,arrows,as,asin,asinh,%
+        atan,atan2,atanh,attach,attr,attributes,autoload,autoloader,ave,%
+        axis,backsolve,barplot,basename,besselI,besselJ,besselK,besselY,%
+        beta,binomial,body,box,boxplot,break,browser,bug,builtins,bxp,by,%
+        c,C,call,Call,case,cat,category,cbind,ceiling,character,char,%
+        charmatch,check,chol,chol2inv,choose,chull,class,close,cm,codes,%
+        coef,coefficients,co,col,colnames,colors,colours,commandArgs,%
+        comment,complete,complex,conflicts,Conj,contents,contour,%
+        contrasts,contr,control,helmert,contrib,convolve,cooks,coords,%
+        distance,coplot,cor,cos,cosh,count,fields,cov,covratio,wt,CRAN,%
+        create,crossprod,cummax,cummin,cumprod,cumsum,curve,cut,cycle,D,%
+        data,dataentry,date,dbeta,dbinom,dcauchy,dchisq,de,debug,%
+        debugger,Defunct,default,delay,delete,deltat,demo,de,density,%
+        deparse,dependencies,Deprecated,deriv,description,detach,%
+        dev2bitmap,dev,cur,deviance,off,prev,,dexp,df,dfbetas,dffits,%
+        dgamma,dgeom,dget,dhyper,diag,diff,digamma,dim,dimnames,dir,%
+        dirname,dlnorm,dlogis,dnbinom,dnchisq,dnorm,do,dotplot,double,%
+        download,dpois,dput,drop,drop1,dsignrank,dt,dummy,dump,dunif,%
+        duplicated,dweibull,dwilcox,dyn,edit,eff,effects,eigen,else,%
+        emacs,end,environment,env,erase,eval,equal,evalq,example,exists,%
+        exit,exp,expand,expression,External,extract,extractAIC,factor,%
+        fail,family,fft,file,filled,find,fitted,fivenum,fix,floor,for,%
+        For,formals,format,formatC,formula,Fortran,forwardsolve,frame,%
+        frequency,ftable,ftable2table,function,gamma,Gamma,gammaCody,%
+        gaussian,gc,gcinfo,gctorture,get,getenv,geterrmessage,getOption,%
+        getwd,gl,glm,globalenv,gnome,GNOME,graphics,gray,grep,grey,grid,%
+        gsub,hasTsp,hat,heat,help,hist,home,hsv,httpclient,I,identify,if,%
+        ifelse,Im,image,\%in\%,index,influence,measures,inherits,install,%
+        installed,integer,interaction,interactive,Internal,intersect,%
+        inverse,invisible,IQR,is,jitter,kappa,kronecker,labels,lapply,%
+        layout,lbeta,lchoose,lcm,legend,length,levels,lgamma,library,%
+        licence,license,lines,list,lm,load,local,locator,log,log10,log1p,%
+        log2,logical,loglin,lower,lowess,ls,lsfit,lsf,ls,machine,Machine,%
+        mad,mahalanobis,make,link,margin,match,Math,matlines,mat,matplot,%
+        matpoints,matrix,max,mean,median,memory,menu,merge,methods,min,%
+        missing,Mod,mode,model,response,mosaicplot,mtext,mvfft,na,nan,%
+        names,omit,nargs,nchar,ncol,NCOL,new,next,NextMethod,nextn,%
+        nlevels,nlm,noquote,NotYetImplemented,NotYetUsed,nrow,NROW,null,%
+        numeric,\%o\%,objects,offset,old,on,Ops,optim,optimise,optimize,%
+        options,or,order,ordered,outer,package,packages,page,pairlist,%
+        pairs,palette,panel,par,parent,parse,paste,path,pbeta,pbinom,%
+        pcauchy,pchisq,pentagamma,persp,pexp,pf,pgamma,pgeom,phyper,pico,%
+        pictex,piechart,Platform,plnorm,plogis,plot,pmatch,pmax,pmin,%
+        pnbinom,pnchisq,pnorm,points,poisson,poly,polygon,polyroot,pos,%
+        postscript,power,ppoints,ppois,predict,preplot,pretty,Primitive,%
+        print,prmatrix,proc,prod,profile,proj,prompt,prop,provide,%
+        psignrank,ps,pt,ptukey,punif,pweibull,pwilcox,q,qbeta,qbinom,%
+        qcauchy,qchisq,qexp,qf,qgamma,qgeom,qhyper,qlnorm,qlogis,qnbinom,%
+        qnchisq,qnorm,qpois,qqline,qqnorm,qqplot,qr,Q,qty,qy,qsignrank,%
+        qt,qtukey,quantile,quasi,quit,qunif,quote,qweibull,qwilcox,%
+        rainbow,range,rank,rbeta,rbind,rbinom,rcauchy,rchisq,Re,read,csv,%
+        csv2,fwf,readline,socket,real,Recall,rect,reformulate,regexpr,%
+        relevel,remove,rep,repeat,replace,replications,report,require,%
+        resid,residuals,restart,return,rev,rexp,rf,rgamma,rgb,rgeom,R,%
+        rhyper,rle,rlnorm,rlogis,rm,rnbinom,RNGkind,rnorm,round,row,%
+        rownames,rowsum,rpois,rsignrank,rstandard,rstudent,rt,rug,runif,%
+        rweibull,rwilcox,sample,sapply,save,scale,scan,scan,screen,sd,se,%
+        search,searchpaths,segments,seq,sequence,setdiff,setequal,set,%
+        setwd,show,sign,signif,sin,single,sinh,sink,solve,sort,source,%
+        spline,splinefun,split,sqrt,stars,start,stat,stem,step,stop,%
+        storage,strstrheight,stripplot,strsplit,structure,strwidth,sub,%
+        subset,substitute,substr,substring,sum,summary,sunflowerplot,svd,%
+        sweep,switch,symbol,symbols,symnum,sys,status,system,t,table,%
+        tabulate,tan,tanh,tapply,tempfile,terms,terrain,tetragamma,text,%
+        time,title,topo,trace,traceback,transform,tri,trigamma,trunc,try,%
+        ts,tsp,typeof,unclass,undebug,undoc,union,unique,uniroot,unix,%
+        unlink,unlist,unname,untrace,update,upper,url,UseMethod,var,%
+        variable,vector,Version,vi,warning,warnings,weighted,weights,%
+        which,while,window,write,\%x\%,x11,X11,xedit,xemacs,xinch,xor,%
+        xpdrows,xy,xyinch,yinch,zapsmall,zip},%
+    otherkeywords={!,!=,~,$,*,\%,\&,\%/\%,\%*\%,\%\%,<-,<<-},%$
+    alsoother={._$},%$
+    sensitive,%
+    morecomment=[l]\#,%
+    morestring=[d]",%
+    morestring=[d]'% 2001 Robert Denham
+}%
+
+%решаем проблему с кириллицей в комментариях (в pdflatex) https://tex.stackexchange.com/a/103712
+\lstset{extendedchars=true,keepspaces=true,literate={Ö}{{\"O}}1
+    {Ä}{{\"A}}1
+    {Ü}{{\"U}}1
+    {ß}{{\ss}}1
+    {ü}{{\"u}}1
+    {ä}{{\"a}}1
+    {ö}{{\"o}}1
+    {~}{{\textasciitilde}}1
+    {а}{{\selectfont\char224}}1
+    {б}{{\selectfont\char225}}1
+    {в}{{\selectfont\char226}}1
+    {г}{{\selectfont\char227}}1
+    {д}{{\selectfont\char228}}1
+    {е}{{\selectfont\char229}}1
+    {ё}{{\"e}}1
+    {ж}{{\selectfont\char230}}1
+    {з}{{\selectfont\char231}}1
+    {и}{{\selectfont\char232}}1
+    {й}{{\selectfont\char233}}1
+    {к}{{\selectfont\char234}}1
+    {л}{{\selectfont\char235}}1
+    {м}{{\selectfont\char236}}1
+    {н}{{\selectfont\char237}}1
+    {о}{{\selectfont\char238}}1
+    {п}{{\selectfont\char239}}1
+    {р}{{\selectfont\char240}}1
+    {с}{{\selectfont\char241}}1
+    {т}{{\selectfont\char242}}1
+    {у}{{\selectfont\char243}}1
+    {ф}{{\selectfont\char244}}1
+    {х}{{\selectfont\char245}}1
+    {ц}{{\selectfont\char246}}1
+    {ч}{{\selectfont\char247}}1
+    {ш}{{\selectfont\char248}}1
+    {щ}{{\selectfont\char249}}1
+    {ъ}{{\selectfont\char250}}1
+    {ы}{{\selectfont\char251}}1
+    {ь}{{\selectfont\char252}}1
+    {э}{{\selectfont\char253}}1
+    {ю}{{\selectfont\char254}}1
+    {я}{{\selectfont\char255}}1
+    {А}{{\selectfont\char192}}1
+    {Б}{{\selectfont\char193}}1
+    {В}{{\selectfont\char194}}1
+    {Г}{{\selectfont\char195}}1
+    {Д}{{\selectfont\char196}}1
+    {Е}{{\selectfont\char197}}1
+    {Ё}{{\"E}}1
+    {Ж}{{\selectfont\char198}}1
+    {З}{{\selectfont\char199}}1
+    {И}{{\selectfont\char200}}1
+    {Й}{{\selectfont\char201}}1
+    {К}{{\selectfont\char202}}1
+    {Л}{{\selectfont\char203}}1
+    {М}{{\selectfont\char204}}1
+    {Н}{{\selectfont\char205}}1
+    {О}{{\selectfont\char206}}1
+    {П}{{\selectfont\char207}}1
+    {Р}{{\selectfont\char208}}1
+    {С}{{\selectfont\char209}}1
+    {Т}{{\selectfont\char210}}1
+    {У}{{\selectfont\char211}}1
+    {Ф}{{\selectfont\char212}}1
+    {Х}{{\selectfont\char213}}1
+    {Ц}{{\selectfont\char214}}1
+    {Ч}{{\selectfont\char215}}1
+    {Ш}{{\selectfont\char216}}1
+    {Щ}{{\selectfont\char217}}1
+    {Ъ}{{\selectfont\char218}}1
+    {Ы}{{\selectfont\char219}}1
+    {Ь}{{\selectfont\char220}}1
+    {Э}{{\selectfont\char221}}1
+    {Ю}{{\selectfont\char222}}1
+    {Я}{{\selectfont\char223}}1
+    {і}{{\selectfont\char105}}1
+    {ї}{{\selectfont\char168}}1
+    {є}{{\selectfont\char185}}1
+    {ґ}{{\selectfont\char160}}1
+    {І}{{\selectfont\char73}}1
+    {Ї}{{\selectfont\char136}}1
+    {Є}{{\selectfont\char153}}1
+    {Ґ}{{\selectfont\char128}}1
+}
+
+% Ширина текста минус ширина надписи 999
+\newlength{\twless}
+\newlength{\lmarg}
+\setlength{\lmarg}{\widthof{999}}   % ширина надписи 999
+\setlength{\twless}{\textwidth-\lmarg}
+
+\lstset{ %
+%    language=R,                     %  Язык указать здесь, если во всех листингах преимущественно один язык, в результате часть настроек может пойти только для этого языка
+    numbers=left,                   % where to put the line-numbers
+    numberstyle=\fontsize{12pt}{14pt}\selectfont\color{Gray},  % the style that is used for the line-numbers
+    firstnumber=1,                  % в этой и следующей строках задаётся поведение нумерации 5, 10, 15...
+    stepnumber=5,                   % the step between two line-numbers. If it's 1, each line will be numbered
+    numbersep=5pt,                  % how far the line-numbers are from the code
+    backgroundcolor=\color{white},  % choose the background color. You must add \usepackage{color}
+    showspaces=false,               % show spaces adding particular underscores
+    showstringspaces=false,         % underline spaces within strings
+    showtabs=false,                 % show tabs within strings adding particular underscores
+    frame=leftline,                 % adds a frame of different types around the code
+    rulecolor=\color{black},        % if not set, the frame-color may be changed on line-breaks within not-black text (e.g. commens (green here))
+    tabsize=2,                      % sets default tabsize to 2 spaces
+    captionpos=t,                   % sets the caption-position to top
+    breaklines=true,                % sets automatic line breaking
+    breakatwhitespace=false,        % sets if automatic breaks should only happen at whitespace
+%    title=\lstname,                 % show the filename of files included with \lstinputlisting;
+    % also try caption instead of title
+    basicstyle=\fontsize{12pt}{14pt}\selectfont\ttfamily,% the size of the fonts that are used for the code
+%    keywordstyle=\color{blue},      % keyword style
+    commentstyle=\color{ForestGreen}\emph,% comment style
+    stringstyle=\color{Mahogany},   % string literal style
+    escapeinside={\%*}{*)},         % if you want to add a comment within your code
+    morekeywords={*,...},           % if you want to add more keywords to the set
+    inputencoding=utf8,             % кодировка кода
+    xleftmargin={\lmarg},           % Чтобы весь код и полоска с номерами строк была смещена влево, так чтобы цифры не вылезали за пределы текста слева
+}
+
+%http://tex.stackexchange.com/questions/26872/smaller-frame-with-listings
+% Окружение, чтобы листинг был компактнее обведен рамкой, если она задается, а не на всю ширину текста
+\newenvironment{SmallListing}[1][]
+{\lstset{#1}\VerbatimEnvironment\begin{VerbatimOut}{VerbEnv.tmp}}
+{\end{VerbatimOut}\settowidth\@tempdima{%
+        \lstinputlisting{VerbEnv.tmp}}
+    \minipage{\@tempdima}\lstinputlisting{VerbEnv.tmp}\endminipage}
+
+\DefineVerbatimEnvironment% с шрифтом 12 пт
+{Verb}{Verbatim}
+{fontsize=\fontsize{12pt}{14pt}\selectfont}
+
+\newfloat[chapter]{ListingEnv}{lol}{Листинг}
+
+\renewcommand{\lstlistingname}{Листинг}
+
+%Общие счётчики окружений листингов
+%http://tex.stackexchange.com/questions/145546/how-to-make-figure-and-listing-share-their-counter
+% Если смешивать плавающие и не плавающие окружения, то могут быть проблемы с нумерацией
+\AfterEndPreamble{% https://tex.stackexchange.com/a/252682
+    \let\c@ListingEnv\relax % drop existing counter "ListingEnv"
+    \newaliascnt{ListingEnv}{lstlisting} % команда требует пакет aliascnt
+    \let\ftype@lstlisting\ftype@ListingEnv % give the floats the same precedence
+}
+
+% значок С++ — используйте команду \cpp
+\newcommand{\cpp}{%
+    C\nolinebreak\hspace{-.05em}%
+    \raisebox{.2ex}{+}\nolinebreak\hspace{-.10em}%
+    \raisebox{.2ex}{+}%
+}
+
+%%% Ради примера во второй главе
+\let\originalepsilon\epsilon
+\let\originalphi\phi
+\let\originalkappa\kappa
+\let\originalle\le
+\let\originalleq\leq
+\let\originalge\ge
+\let\originalgeq\geq
+\let\originalemptyset\emptyset
+\let\originaltan\tan
+\let\originalcot\cot
+\let\originalcsc\csc
+
+%%% Русская традиция начертания математических знаков
+\renewcommand{\le}{\ensuremath{\leqslant}}
+\renewcommand{\leq}{\ensuremath{\leqslant}}
+\renewcommand{\ge}{\ensuremath{\geqslant}}
+\renewcommand{\geq}{\ensuremath{\geqslant}}
+\renewcommand{\emptyset}{\varnothing}
+
+%%% Русская традиция начертания математических функций (на случай копирования из зарубежных источников)
+\renewcommand{\tan}{\operatorname{tg}}
+\renewcommand{\cot}{\operatorname{ctg}}
+\renewcommand{\csc}{\operatorname{cosec}}
+
+%%% Русская традиция начертания греческих букв (греческие буквы вертикальные, через пакет upgreek)
+\renewcommand{\epsilon}{\ensuremath{\upvarepsilon}}   %  русская традиция записи
+\renewcommand{\phi}{\ensuremath{\upvarphi}}
+%\renewcommand{\kappa}{\ensuremath{\varkappa}}
+\renewcommand{\alpha}{\upalpha}
+\renewcommand{\beta}{\upbeta}
+\renewcommand{\gamma}{\upgamma}
+\renewcommand{\delta}{\updelta}
+\renewcommand{\varepsilon}{\upvarepsilon}
+\renewcommand{\zeta}{\upzeta}
+\renewcommand{\eta}{\upeta}
+\renewcommand{\theta}{\uptheta}
+\renewcommand{\vartheta}{\upvartheta}
+\renewcommand{\iota}{\upiota}
+\renewcommand{\kappa}{\upkappa}
+\renewcommand{\lambda}{\uplambda}
+\renewcommand{\mu}{\upmu}
+\renewcommand{\nu}{\upnu}
+\renewcommand{\xi}{\upxi}
+\renewcommand{\pi}{\uppi}
+\renewcommand{\varpi}{\upvarpi}
+\renewcommand{\rho}{\uprho}
+%\renewcommand{\varrho}{\upvarrho}
+\renewcommand{\sigma}{\upsigma}
+%\renewcommand{\varsigma}{\upvarsigma}
+\renewcommand{\tau}{\uptau}
+\renewcommand{\upsilon}{\upupsilon}
+\renewcommand{\varphi}{\upvarphi}
+\renewcommand{\chi}{\upchi}
+\renewcommand{\psi}{\uppsi}
+\renewcommand{\omega}{\upomega}
+
+
+%%%% ===== БЫВШИЙ common/doctypes.tex ===== %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% СПРАВОЧНИК ДОКУМЕНТОВ КОМПЛЕКТА (системный файл, студент не трогает) %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \DefineDocType{id}{сокр.}{название}{ЗАГЛАВНЫМИ}{суффикс кода}{лист утв.}
+%
+%  id      --- короткое имя документа: pz, tz, tp, rd, ro, rsp (оно же имя
+%              главного файла и, заглавными буквами, имя папки с текстом);
+%  суффикс --- добавляется к общему коду работы: <\workCode>–<суффикс>;
+%  лист утв. --- yes, если после титульного листа нужен лист утверждения.
+%
+% Буквы приложений здесь НЕ задаются: они назначаются автоматически по порядку
+% в списке \PZAppendices (common/data.tex), см. common/kit.tex.
+\newcommand{\DefineDocType}[6]{%
+  \csdef{doc@#1@abbr}{#2}%
+  \csdef{doc@#1@name}{#3}%
+  \csdef{doc@#1@caps}{#4}%
+  \csdef{doc@#1@suffix}{#5}%
+  \csdef{doc@#1@lu}{#6}%
+}
+
+%                  id   сокр.  название                        ЗАГЛАВНЫМИ                           код  ЛУ
+\DefineDocType{pz} {ПЗ} {Пояснительная записка}               {ПОЯСНИТЕЛЬНАЯ ЗАПИСКА}                {81} {no}
+\DefineDocType{tz} {ТЗ} {Техническое задание}                 {ТЕХНИЧЕСКОЕ ЗАДАНИЕ}                  {91} {yes}
+\DefineDocType{tp} {ТП} {Технический проект}                  {ТЕХНИЧЕСКИЙ ПРОЕКТ}                   {92} {yes}
+\DefineDocType{rd} {РД} {Рабочая документация}                {РАБОЧАЯ ДОКУМЕНТАЦИЯ}                 {93} {no}
+\DefineDocType{ro} {РО} {Руководство оператора}               {РУКОВОДСТВО ОПЕРАТОРА}                {34} {no}
+\DefineDocType{rsp}{РСП}{Руководство системного программиста} {РУКОВОДСТВО СИСТЕМНОГО ПРОГРАММИСТА} {32} {no}
+
+% Папки с текстом документов (рядом с главными файлами)
+\csdef{doc@pz@dir}{PZ}
+\csdef{doc@tz@dir}{TZ}
+\csdef{doc@tp@dir}{TP}
+\csdef{doc@rd@dir}{RD}
+\csdef{doc@ro@dir}{RO}
+\csdef{doc@rsp@dir}{RSP}
+
+%%% Виды работ (выбираются полем \workKind в common/data.tex) %%%
+% \DefineWorkKind{вид}{код вида в обозначении}{дательный падеж}{винительный падеж}
+\newcommand{\DefineWorkKind}[4]{%
+  \csdef{wk@#1@code}{#2}%
+  \csdef{wk@#1@dat}{#3}%
+  \csdef{wk@#1@acc}{#4}%
+}
+\DefineWorkKind{bachelor}{ВКРБ}{выпускной квалификационной работе бакалавра}{выпускную квалификационную работу бакалавра}
+\DefineWorkKind{master}{МД}{магистерской диссертации}{магистерскую диссертацию}
+
+
+%%%% ===== БЫВШИЙ common/docs.tex ===== %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% МАКРОСЫ КОМПЛЕКТА ДОКУМЕНТОВ (системный файл, студент не трогает)     %%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Доступ к справочнику документов (см. common/doctypes.tex) %%%
+% \DocInfo{tz}{name} --- «Техническое задание»; поля: abbr, name, caps,
+% suffix, sa, inpz, inrd, lu, dir.
+% \csuse{имя} --- команда etoolbox: подставляет макрос с именем «имя»
+\newcommand{\DocInfo}[2]{\csuse{doc@#1@#2}}
+
+% Код документа: общий код работы + суффикс документа (МД–09.04.04–10.19-04–19-91)
+\newcommand{\DocCode}[1]{\workCode–\DocInfo{#1}{suffix}}
+
+%%% Вид работы и код работы, собираемые из полей common/data.tex %%%
+% Код вида (ВКРБ / МД) и падежные формы берутся из таблицы видов (common/doctypes.tex);
+% их можно заменить своими: \workTypeDatOverride и \workTypeAccOverride в data.tex.
+% \ifdefined проверяет, определена ли команда.
+\newcommand{\workKindCode}{\csuse{wk@\workKind @code}}
+\newcommand{\workTypeDat}{\ifdefined\workTypeDatOverride\workTypeDatOverride\else\csuse{wk@\workKind @dat}\fi}
+\newcommand{\workTypeAcc}{\ifdefined\workTypeAccOverride\workTypeAccOverride\else\csuse{wk@\workKind @acc}\fi}
+% Код работы: ВКРБ–09.03.04–10.19–05–26 (вид–направление–кафедра–номер студента–год)
+\newcommand{\workCode}{\workKindCode–\directionCode–\departmentCode–\studentNumber–\workYear}
+
+% Приказ одной строкой: № 346-ст от 11 марта 2020 года
+\newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
+
+%%% Какой документ собирается %%%
+% \DocRoot --- главный документ сборки: pz, tz, tp, rd, ro, rsp (для full.tex --- pz).
+% \CurrentDoc --- документ, текст которого обрабатывается сейчас (меняется при
+% вложении). \ifdocembedded --- истина, если текущий документ вложен в другой
+% и оформляется как приложение.
+\newif\ifdocembedded
+\newcommand{\DocRoot}{pz}
+\newcommand{\CurrentDoc}{pz}
+\newcommand{\DocSetRoot}[1]{%
+  \csdef{doc@isroot@#1}{}% отметка «этот документ --- главный» (для \DocLetter)
+  \renewcommand{\DocRoot}{#1}%
+  \renewcommand{\CurrentDoc}{#1}%
+  \docembeddedfalse
+}
+
+%%% Буква приложения документа --- \DocLetter, см. common/kit.tex %%%
+
+%%% Заголовки текста документа, не зависящие от вложения %%%
+% В тексте документов (TZ/, TP/, ...) пишите \dchapter, \dsection, \dsubsection
+% вместо \chapter, \section, \subsection. Отдельно собранный документ получает
+% обычные главы (1, 1.1, ...), а вложенный в другой как приложение --- на уровень
+% ниже: разделы приложения Б.1, подразделы Б.1.1.
+% \expandafter\section: выбирается команда, а следом идут её обычные * и {аргумент}.
+\newcommand{\dchapter}{\ifdocembedded\expandafter\section\else\expandafter\chapter\fi}
+\newcommand{\dsection}{\ifdocembedded\expandafter\subsection\else\expandafter\section\fi}
+\newcommand{\dsubsection}{\ifdocembedded\expandafter\subsubsection\else\expandafter\subsection\fi}
+\newcommand{\dsubsubsection}{\ifdocembedded\expandafter\paragraph\else\expandafter\subsubsection\fi}
+
+%%% Начало документа: переименования и справка в лог сборки %%%
+% Вызывается сразу после \begin{document}.
+\newcommand{\DocInit}{%
+  % Переименования типовых разделов
+  % https://tex.stackexchange.com/a/156050
+  \gappto\captionsrussian{\input{vkr-names.def}} % for polyglossia and babel
+  \input{vkr-names.def}
+  \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} tp=\DocLetter{tp} rd=\DocLetter{rd} ro=\DocLetter{ro} rsp=\DocLetter{rsp}}%
+}
+
+%%% Верхний колонтитул: код документа, которому принадлежит страница %%%
+% Номер страницы стоит внизу по центру. Используется в стиле plain (common/styles-doc.tex).
+% Как это работает. \marks --- команда e-TeX: «положить метку класса docmarks на
+% эту страницу». \DocSetMark{id} ставят \DocTitle (начало документа) и, при вложении,
+% возврат в документ-родитель. Колонтитул читает \firstmarks --- первую метку на
+% странице (если меток нет --- последнюю с прошлых страниц). Поэтому код меняется
+% ровно на странице, где начался другой документ, даже если он вложен в ПЗ.
+% \newmarks заводит класс меток; \@empty --- пустой макрос (нужен \makeatletter).
+\newmarks\docmarks
+\newcommand{\DocSetMark}[1]{\marks\docmarks{#1}}
+\newcommand{\DocHeader}{\mdseries\rmfamily
+  \edef\kit@hdrdoc{\firstmarks\docmarks}%
+  \ifx\kit@hdrdoc\@empty\DocCode{\CurrentDoc}\else\DocCode{\kit@hdrdoc}\fi}
+
+%%% Число листов документа #1: от метки первой страницы до метки последней %%%
+% Метки ставят \DocTitle (начало) и \DocFinish (конец). Значение появляется
+% после второго прогона latexmk, до этого выводится 0.
+% Лист утверждения (ТЗ, ТП) входит в число листов при счётчике luinsheets = 1 (как в
+% образце), при 0 --- вычитается. Двусторонний лист задания ПЗ считается по
+% счётчику taskSheetPages (common/titles.tex). Оба переключателя --- в common/setup.tex.
+% \ifnumequal{\value{счётчик}}{число} --- сравнение значения счётчика (etoolbox).
+% \getpagerefnumber (пакет refcount) --- номер страницы метки как число.
+% \KitLUSub{id} даёт 1, если лист утверждения надо вычесть, иначе 0. Условия здесь
+% «классические» (\ifnum, \ifx), потому что \number\numexpr раскрывает всё внутри себя,
+% а условия etoolbox с фигурными скобками для этого не годятся.
+\def\kit@yes{yes}
+\newcommand{\KitLUSub}[1]{%
+  \ifnum\value{luinsheets}=0 \expandafter\ifx\csname doc@#1@lu\endcsname\kit@yes 1\else0\fi\else0\fi}
+\newcommand{\DocSheets}[1]{%
+  \ifcsname r@doc:#1:last\endcsname
+    \number\numexpr\getpagerefnumber{doc:#1:last}-\getpagerefnumber{doc:#1:first}+1-\KitLUSub{#1}\relax
+  \else
+    0%
+  \fi
+}
+% \DocFinish пишет метку конца прямо в .aux, а не через \label: \label, поставленная
+% на пустой последней странице (после \include или \clearpage), терялась, и в
+% «Листов» получался 0. После \clearpage счётчик page указывает на следующую
+% страницу, поэтому последняя страница документа --- page-1. Так же метка работает,
+% когда документ вложен в другой (приложение в ПЗ), где за ним идёт ещё текст.
+\newcommand{\KitWriteCount}[2]{%
+  \immediate\write\@auxout{\string\csgdef{doc@#1@n#2}{\csuse{kit@n#2@#1}}}}
+\newcommand{\DocFinish}[1]{%
+  \clearpage
+  \immediate\write\@auxout{\string\newlabel{doc:#1:last}{{}{\the\numexpr\value{page}-1\relax}{}{}{}}}%
+  % Итоги для аннотации: сколько рисунков, таблиц и приложений в документе
+  \KitWriteCount{#1}{fig}\KitWriteCount{#1}{tab}\KitWriteCount{#1}{app}%
+}
+
+%%% Подсчёт рисунков, таблиц и приложений документа (для аннотации) %%%
+% Каждое окружение figure/table и каждый \dappendix увеличивает счётчик ТЕКУЩЕГО
+% документа (\CurrentDoc), поэтому у ТЗ, вложенного в ПЗ, свои числа. \DocFinish
+% пишет итог в .aux командой \csgdef (читается на следующем прогоне), а
+% \DocCount{id}{fig|tab|app} его достаёт; пока итога нет (первый прогон) --- 0.
+% \csxdef --- глобальное присваивание с раскрытием значения; \numexpr --- арифметика.
+% Считаются плавающие figure и table (в т.ч. со звёздочкой); longtable не считается.
+\newcommand{\KitInitCount}[1]{%
+  \csgdef{kit@nfig@#1}{0}\csgdef{kit@ntab@#1}{0}\csgdef{kit@napp@#1}{0}}
+\newcommand{\KitBump}[1]{%
+  \csxdef{kit@n#1@\CurrentDoc}{\number\numexpr\csuse{kit@n#1@\CurrentDoc}+1\relax}}
+\AtBeginEnvironment{figure}{\KitBump{fig}}
+\AtBeginEnvironment{figure*}{\KitBump{fig}}
+\AtBeginEnvironment{table}{\KitBump{tab}}
+\AtBeginEnvironment{table*}{\KitBump{tab}}
+\newcommand{\DocCount}[2]{\ifcsname doc@#1@n#2\endcsname\csuse{doc@#1@n#2}\else0\fi}
+% Строка «страниц --- N, рисунков --- M, ...» для аннотации (нулевые пункты не выводятся)
+\newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~---~\DocCount{#1}{#2}\fi}
+\newcommand{\DocStats}[1]{%
+  страниц~---~\DocSheets{#1}%
+  \KitStatItem{#1}{fig}{рисунков}\KitStatItem{#1}{tab}{таблиц}\KitStatItem{#1}{app}{приложений}}
+
+%%% Оглавление документа (так же, как в PZ/contents.tex) %%%
+\newcommand{\DocContents}{%
+  \ifdefmacro{\microtypesetup}{\microtypesetup{protrusion=false}}{}
+  \tableofcontents*
+  \addtocontents{toc}{\protect\tocheader}
+  \endTOCtrue
+  \ifdefmacro{\microtypesetup}{\microtypesetup{protrusion=true}}{}
+}
+
+%%% Отдельно собираемый документ: титульные листы, аннотация, оглавление, текст %%%
+% Текст лежит в папке документа: <ПАПКА>/abstract.tex (аннотация)
+% и <ПАПКА>/body.tex (подключает разделы).
+\newcommand{\DocStandalone}[1]{%
+  \DocTitle{#1}%
+  \input{\DocInfo{#1}{dir}/abstract}%
+  \clearpage
+  \DocContents
+  \clearpage
+  \input{\DocInfo{#1}{dir}/body}%
+  \DocFinish{#1}%
+}
+
+%%% Собственные приложения документа: \dappendix{Название} %%%
+% В ТЗ, ТП, РСП есть свои приложения (в образце ТЗ --- «Приложение Б.1», «Б.2», ...).
+% Здесь Б --- буква документа в комплекте (\DocLetter), 1 --- номер приложения.
+% Рисунки, таблицы и формулы внутри нумеруются с этим префиксом: Рисунок Б.1.1,
+% Таблица Б.1.2. Счётчики рисунков, таблиц и формул в начале приложения обнуляются.
+% \refstepcounter --- увеличить счётчик так, чтобы на приложение можно было ссылаться
+% через \label/\ref; \addcontentsline --- добавить строку в оглавление.
+\newcounter{dapp}
+\renewcommand{\thedapp}{\DocLetter{\CurrentDoc}.\arabic{dapp}}
+\newcommand{\dappendix}[1]{%
+  \clearpage
+  \refstepcounter{dapp}\KitBump{app}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{\thedapp.\arabic{figure}}%
+  \renewcommand{\thetable}{\thedapp.\arabic{table}}%
+  \renewcommand{\theequation}{\thedapp.\arabic{equation}}%
+  \addcontentsline{toc}{chapter}{Приложение~\thedapp\ --- #1}%
+  \begin{center}
+  {\basegostsectionfont Приложение~\thedapp\ #1\par}
+  \end{center}%
+}
+
+
+%%%% ===== ТИТУЛЬНЫЕ ЛИСТЫ ===== %%%%
+\RequirePackage{vkr-titles}     % бывший common/titles.tex (sys/vkr-titles.sty)
+
+%%%% ===== БИБЛИОГРАФИЯ ===== %%%%
+% BibLaTeX + Biber, стиль ГОСТ. Настройка пока лежит в biblio/biblatex.tex
+% (шаг 6 перенесёт её сюда); файл читается как обычный текст, без @-букв.
+\makeatother
+\input{biblio/biblatex}
+\makeatletter
+
+% Вывести информацию о выбранных опциях в лог сборки
+\typeout{Selected options:}
+\typeout{Draft mode: \arabic{draft}}
+\typeout{Font: \arabic{fontfamily}}
+% Вывести информацию о версиях используемых библиотек в лог сборки
+\listfiles
+
+%%%% ===== ГЛАВНЫЙ ДОКУМЕНТ СБОРКИ ===== %%%%
+\DocSetRoot{\vkr@doc}
 
 % \DocInit (переименования разделов, справка в лог) нужно вызвать сразу после
 % \begin{document}; \AtBeginDocument делает это автоматически.
