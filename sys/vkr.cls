@@ -556,7 +556,11 @@
 %   files   --- файлы Times New Roman в папке sys/fonts/ (times.ttf, timesbd.ttf,
 %               timesi.ttf, timesbi.ttf; к ним по желанию cour*.ttf --- Courier New);
 %   system  --- Times New Roman, установленный в системе (Windows, macOS);
-%   tempora --- Tempora (входит в TeX Live и Overleaf), по виду близка к Times;
+%   tinos   --- Tinos (входит в TeX Live): свободный шрифт, метрически совместимый
+%               с Times New Roman (те же ширины букв, поэтому те же переносы и
+%               число страниц);
+%   tempora --- Tempora (входит в TeX Live), по виду близка к Times, но ширина
+%               букв другая;
 %   cmu     --- Computer Modern Unicode: последний вариант, всегда есть в TeX Live.
 % Какой шрифт выбран, пишется в .log строкой «Шрифт ВКР: ...».
 % \IfFileExists{файл}{да}{нет} проверяет, есть ли файл (путь от корня проекта).
@@ -569,7 +573,9 @@
 
     \newcommand{\vkr@font}{cmu}
     \newcommand{\vkr@monofont}{cmu}
+    % Проверки идут от худшего к лучшему: каждая следующая перекрывает предыдущую.
     \IfFontExistsTF{Tempora}{\renewcommand{\vkr@font}{tempora}}{}
+    \IfFontExistsTF{Tinos}{\renewcommand{\vkr@font}{tinos}}{}
     \IfFontExistsTF{Times New Roman}{\renewcommand{\vkr@font}{system}}{}
     \IfFileExists{sys/fonts/times.ttf}{%
       \IfFileExists{sys/fonts/timesbd.ttf}{%
@@ -612,6 +618,10 @@
       \newfontfamily\cyrillicfont{Times New Roman}%
       \setsansfont{Arial}%
       \newfontfamily\cyrillicfontsf{Arial}}
+    \expandafter\newcommand\csname vkr@setmain@tinos\endcsname{%
+      \setmainfont[BoldFont={Tinos-Bold.ttf},ItalicFont={Tinos-Italic.ttf},BoldItalicFont={Tinos-BoldItalic.ttf}]{Tinos-Regular.ttf}%
+      \newfontfamily\cyrillicfont[BoldFont={Tinos-Bold.ttf},ItalicFont={Tinos-Italic.ttf},BoldItalicFont={Tinos-BoldItalic.ttf}]{Tinos-Regular.ttf}%
+      \vkr@sans@cmu}
     \expandafter\newcommand\csname vkr@setmain@tempora\endcsname{%
       \setmainfont[BoldFont={Tempora-Bold.otf},ItalicFont={Tempora-Italic.otf},BoldItalicFont={Tempora-BoldItalic.otf}]{Tempora-Regular.otf}%
       \newfontfamily\cyrillicfont[BoldFont={Tempora-Bold.otf},ItalicFont={Tempora-Italic.otf},BoldItalicFont={Tempora-BoldItalic.otf}]{Tempora-Regular.otf}%
