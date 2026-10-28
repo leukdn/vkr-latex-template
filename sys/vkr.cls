@@ -58,24 +58,6 @@
                               %       biber
 }{}
 
-%%% Вывод типов ссылок в библиографии %%%
-\@ifundefined{c@mediadisplay}{
-  \newcounter{mediadisplay}
-  \setcounter{mediadisplay}{1}   % 0 --- не делать ничего; надписи [Текст] и
-                                 %       [Эл. ресурс] будут выводиться только в ссылках с
-                                 %       заполненным полем `media`;
-                                 % 1 --- автоматически добавлять надпись [Текст] к ссылкам с
-                                 %       незаполненным полем `media`; таким образом, у всех
-                                 %       источников будет указан тип, что соответствует
-                                 %       требованиям ГОСТ
-                                 % 2 --- автоматически удалять надписи [Текст], [Эл. Ресурс] и др.;
-                                 %       не соответствует ГОСТ
-                                 % 3 --- автоматически удалять надпись [Текст];
-                                 %       не соответствует ГОСТ
-                                 % 4 --- автоматически удалять надпись [Эл. Ресурс];
-                                 %       не соответствует ГОСТ
-}{}
-
 % Переключатели «Листов» (taskSheetPages, luinsheets) теперь в sys/dept.def.
 
 
@@ -1602,11 +1584,135 @@
 \RequirePackage{vkr-titles}     % бывший common/titles.tex (sys/vkr-titles.sty)
 
 %%%% ===== БИБЛИОГРАФИЯ ===== %%%%
-% BibLaTeX + Biber, стиль ГОСТ. Настройка пока лежит в biblio/biblatex.tex
-% (шаг 6 перенесёт её сюда); файл читается как обычный текст, без @-букв.
-\makeatother
-\input{biblio/biblatex}
-\makeatletter
+% BibLaTeX + Biber, стиль ГОСТ (biblatex-gost). Литература --- ОДИН файл
+% literature.bib в корне проекта; список литературы печатается только в pz.tex.
+% (Раньше эта настройка лежала в biblio/biblatex.tex; из неё убраны списки
+% собственных публикаций, ВАК/Scopus/WoS, патентов и программ, нужные для
+% диссертации и автореферата.)
+\usepackage{csquotes} % biblatex рекомендует его подключать: оформление цитат и кавычек
+\usepackage[%
+backend=biber,% движок
+bibencoding=utf8,% кодировка bib файла
+sorting=none,% порядок источников --- по первому упоминанию в тексте
+style=gost-numeric,% стиль цитирования и библиографии (по ГОСТ)
+language=autobib,% язык записи берётся из babel/polyglossia
+autolang=other,% многоязычная библиография
+clearlang=true,% сбрасывать поле language, если оно совпадает с языком документа
+defernumbers=true,% нумерация проставляется после двух компиляций (нужна для ссылок на номера источников)
+sortcites=true,% сортировать номера при цитировании нескольких источников [1, 2, 5]
+doi=false,% не показывать ссылки на DOI
+isbn=false,% не показывать ISBN, ISSN, ISRN
+]{biblatex}[2016/09/17]
+\ltx@iffilelater{biblatex-gost.def}{2017/05/03}%
+{\toggletrue{bbx:gostbibliography}%
+\renewcommand*{\revsdnamepunct}{\addcomma}}{}
+
+\addbibresource{literature.bib}
+
+%%% Преобразование полей bib-файла перед обработкой biblatex %%%
+% (записи, скопированные из Google Scholar, eLibrary и т. п., часто имеют поля
+% в «чужом» формате; здесь они приводятся к тому, что понимает biblatex)
+\DeclareSourcemap{
+    \maps{
+        \map{% значение language переносим в langid, которым пользуется biblatex
+            \step[fieldsource=language, fieldset=langid, origfieldval, final]
+            \step[fieldset=language, null]
+        }
+        \map{% numpages -> pagetotal
+            \step[fieldsource=numpages, fieldset=pagetotal, origfieldval, final]
+            \step[fieldset=numpages, null]
+        }
+        \map{% pagestotal -> pagetotal
+            \step[fieldsource=pagestotal, fieldset=pagetotal, origfieldval, final]
+            \step[fieldset=pagestotal, null]
+        }
+        \map[overwrite]{% shortjournal, если есть, заменяет journal
+            \step[fieldsource=shortjournal, final]
+            \step[fieldset=journal, origfieldval]
+            \step[fieldset=shortjournal, null]
+        }
+        \map[overwrite]{% shortbooktitle, если есть, заменяет booktitle
+            \step[fieldsource=shortbooktitle, final]
+            \step[fieldset=booktitle, origfieldval]
+            \step[fieldset=shortbooktitle, null]
+        }
+        \map{% medium = «Электронный ресурс» -> media = eresource
+            \step[fieldsource=medium,
+            match=\regexp{Электронный\s+ресурс},
+            final]
+            \step[fieldset=media, fieldvalue=eresource]
+            \step[fieldset=medium, null]
+        }
+        \map[overwrite]{% поля issn не выводим
+            \step[fieldset=issn, null]
+        }
+        \map[overwrite]{% поля abstract не используем
+            \step[fieldsource=abstract]
+            \step[fieldset=abstract,null]
+        }
+        \map[overwrite]{% дата обращения ДД.ММ.ГГГГ -> ГГГГ-ММ-ДД
+            \step[fieldsource=urldate,
+            match=\regexp{([0-9]{2})\.([0-9]{2})\.([0-9]{4})},
+            replace={$3-$2-$1$4}, % $4 нужен ради нормальной работы некоторых программ подсветки
+            final]
+        }
+        \map[overwrite]{% ключевые слова записей не используются
+            \step[fieldsource=keywords]
+            \step[fieldset=keywords,null]
+        }
+        \map[overwrite]{% howpublished -> organization для электронных ресурсов
+            \step[typesource=online, typetarget=online, final]
+            \step[fieldsource=howpublished, fieldset=organization, origfieldval]
+            \step[fieldset=howpublished, null]
+        }
+    }
+}
+
+% Если у записи не указано поле media, считаем её печатным текстом и выводим
+% [Текст] --- так в списке у всех источников указан тип, как требует ГОСТ.
+\DeclareSourcemap{
+    \maps{%
+        \map{
+            \step[fieldset=media, fieldvalue=text]
+        }
+    }
+}
+
+%%% Типографика списка литературы %%%
+% Разделитель блоков записи: точка и тире (ГОСТ 7.0.5)
+\renewcommand*{\newblockpunct}{\addperiod\addnbspace\cyrdash\space\bibsentence}
+\DefineBibliographyStrings{english}{%
+    pages = {p\adddot} % заглавность буквы по месту определяет сам biblatex
+}
+% Диапазоны страниц и дат --- через тире, почти без разрывов строки
+\DefineBibliographyExtras{russian}{%
+  \protected\def\bibrangedash{%
+    \cyrdash\penalty\value{abbrvpenalty}}%
+  \protected\def\bibdaterangesep{\bibrangedash}%
+}
+\DefineBibliographyExtras{english}{%
+  \protected\def\bibrangedash{%
+    \cyrdash\penalty\value{abbrvpenalty}}%
+  \protected\def\bibdaterangesep{\bibrangedash}%
+}
+\setcounter{abbrvpenalty}{10000}   % не переносить числа, даты и диапазоны страниц
+\setcounter{highnamepenalty}{10000} % не разрывать строку внутри имён
+\setcounter{lownamepenalty}{10000}
+
+%%% Подсчёт источников и вывод списка %%%
+% citenum --- число источников в списке (для аннотации и введения). Окружение
+% counter ничего не печатает, только считает записи.
+\newtotcounter{citenum}
+\defbibenvironment{counter}
+    {\setcounter{citenum}{0}\renewcommand{\blx@driver}[1]{}} % начало: подавляет вывод текста
+    {} % конец
+    {\stepcounter{citenum}} % на каждую запись: прибавить единицу
+\defbibheading{nobibheading}{} % пустой заголовок для невидимого подсчёта
+% \insertbibliofull --- напечатать список литературы (вызывается в pz.tex)
+\newcommand*{\insertbibliofull}{%
+    \printbibliography[title=\bibtitlefull]%
+    \printbibliography[heading=nobibheading,env=counter]%
+}
 
 % Вывести информацию о выбранных опциях в лог сборки
 \typeout{Selected options:}
