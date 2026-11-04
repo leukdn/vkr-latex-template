@@ -27,3 +27,6 @@
 /.claude/
 *.xdv
 sys/fonts/*.ttf
+
+# Папка сборки (PDF и временные файлы)
+/build/

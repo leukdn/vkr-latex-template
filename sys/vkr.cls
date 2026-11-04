@@ -11,6 +11,10 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{vkr}[2026/10/27 Шаблон ВКР кафедры ПОАС ВолгГТУ]
 
+% Номер версии шаблона (sys/version.def) и строка о нём в логе сборки
+\input{version.def}
+\typeout{Шаблон ВКР ПОАС, версия \vkrTemplateVersion}
+
 % В логе будут рекомендации по правильному использованию пакетов (должен идти
 % раньше загрузки базового класса)
 \RequirePackage[l2tabu,orthodox]{nag}
@@ -138,19 +142,6 @@
     \fi
 }{}
 
-%% Векторная графика
-
-\usepackage{tikz}                   % Продвинутый пакет векторной графики
-\usetikzlibrary{chains}             % Для примера tikz рисунка
-\usetikzlibrary{shapes.geometric}   % Для примера tikz рисунка
-\usetikzlibrary{shapes.symbols}     % Для примера tikz рисунка
-\usetikzlibrary{arrows}             % Для примера tikz рисунка
-
-\usepackage[european,cuteinductors]{circuitikz} % Электрические схемы
-\usepackage{pgfplots}                           % Графики
-\pgfplotsset{compat=newest}
-\usepgfplotslibrary{groupplots,units}
-\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={}} % форматирование чисел в графиках
 
 %%% Гиперссылки %%%
 \ifxetexorluatex
@@ -205,10 +196,6 @@
 %%% Списки %%%
 \usepackage{enumitem}
 
-%%% Оформление списка обозначений
-\usepackage[intoc,notocbasic]{nomencl}
-\makenomenclature
-\setlength{\nomitemsep}{-.8\parsep}
 
 
 %%%% ===== БЫВШИЙ common/userpackages.tex ===== %%%%
@@ -855,7 +842,7 @@
 %}
 
 %%% Изображения %%%
-\graphicspath{{images/}{PZ/images/}{TZ/images/}{TP/images/}{RD/images/}{RO/images/}{RSP/images/}} % Пути к изображениям
+\graphicspath{{images/}} % Пути к изображениям
 
 %%% Интервалы %%%
 %% По ГОСТ Р 7.0.11-2011, пункту 5.3.6 требуется полуторный интервал

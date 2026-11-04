@@ -20,12 +20,5 @@ $biber = 'biber %O %S';
 $bibtex_use = 2;
 
 # Расширения вспомогательных файлов для очистки (latexmk -c и -C)
-$clean_ext = '%R.bbl %R.aux %R.lof %R.log %R.lot %R.fls %R.out %R.toc %R.run.xml %R.xdv %R.nls %R.nlo';
-$clean_full_ext = '%R.bbl %R.bcf %R.blg %R.aux %R.lof %R.log %R.lot %R.fls %R.out %R.toc %R.run.xml %R.xdv %R.nls %R.nlo';
-
-# Список обозначений (пакет nomencl): из .nlo делаем .nls программой makeindex.
-# Убрать вместе с пакетом nomencl, если список обозначений не понадобится.
-add_cus_dep('nlo', 'nls', 0, 'makenlo2nls');
-sub makenlo2nls {
-    system("makeindex -s nomencl.ist -o \"$_[0].nls\" \"$_[0].nlo\"");
-}
+$clean_ext = '%R.bbl %R.aux %R.lof %R.log %R.lot %R.fls %R.out %R.toc %R.run.xml %R.xdv';
+$clean_full_ext = '%R.bbl %R.bcf %R.blg %R.aux %R.lof %R.log %R.lot %R.fls %R.out %R.toc %R.run.xml %R.xdv';

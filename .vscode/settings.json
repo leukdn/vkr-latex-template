@@ -19,6 +19,8 @@
     }
   ],
 
+  // PDF и временные файлы сборки складываются в build/
+  "latex-workshop.latex.outDir": "%DIR%/build",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.view.pdf.viewer": "tab"
 }
