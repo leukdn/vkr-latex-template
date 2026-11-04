@@ -10,12 +10,12 @@
     {
       "name": "latexmk-xelatex",
       "command": "latexmk",
-      "args": ["-xelatex", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+      "args": ["-xelatex", "-synctex=1", "-outdir=%OUTDIR%", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
     },
     {
       "name": "latexmk-lualatex",
       "command": "latexmk",
-      "args": ["-lualatex", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+      "args": ["-lualatex", "-synctex=1", "-outdir=%OUTDIR%", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
     }
   ],
 

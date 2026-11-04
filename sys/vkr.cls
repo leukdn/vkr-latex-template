@@ -1,7 +1,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%% КЛАСС ВКР кафедры ПОАС (системный файл, студент не трогает)           %%%%
 %%%% Использование:  \documentclass[tz]{vkr}                               %%%%
-%%%% Опция --- какой документ комплекта собирается: pz, tz, tp, rd, ro, rsp %%%%
+%%%% Опция --- какой документ комплекта собирается: pz, tz, rsp %%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Класс (.cls) --- это «шаблон документа»: он подключает пакеты, задаёт оформление
 % и команды. Благодаря ему каждый документ начинается одной строкой \documentclass.
@@ -24,11 +24,8 @@
 \newcommand{\vkr@doc}{pz}
 \DeclareOption{pz}{\renewcommand{\vkr@doc}{pz}}
 \DeclareOption{tz}{\renewcommand{\vkr@doc}{tz}}
-\DeclareOption{tp}{\renewcommand{\vkr@doc}{tp}}
-\DeclareOption{rd}{\renewcommand{\vkr@doc}{rd}}
-\DeclareOption{ro}{\renewcommand{\vkr@doc}{ro}}
 \DeclareOption{rsp}{\renewcommand{\vkr@doc}{rsp}}
-\DeclareOption*{\ClassWarning{vkr}{Неизвестная опция `\CurrentOption'. Допустимы: pz, tz, tp, rd, ro, rsp}}
+\DeclareOption*{\ClassWarning{vkr}{Неизвестная опция `\CurrentOption'. Допустимы: pz, tz, rsp}}
 \ProcessOptions\relax
 
 % Базовый класс memoir: А4, 14pt (ГОСТ Р 7.0.11-2011, 5.3.6)
@@ -415,7 +412,7 @@
 % Элементы списка:
 %   antiplagiat --- справка о проверке на заимствования (файл PZ/antiplagiat.pdf,
 %                   если его нет --- страница-заглушка);
-%   tz, tp, rd, ro, rsp --- документы комплекта (с титульными листами и текстом);
+%   tz, rsp --- документы комплекта (с титульными листами и текстом);
 %   любое другое имя (например, listings) --- обычное приложение студента:
 %                   файл PZ/<имя>.tex с текстом приложения.
 % Буквы назначаются по порядку: А, Б, В, ...
@@ -430,43 +427,13 @@
   \forcsvlist{\kit@regpos}{#1}%
 }
 
-%%% Приложения документа-родителя: \DocChildren{rd}{ro, rsp} %%%
-% Нужно, если РД входит в комплект и в нём РО и РСП оформляются своими
-% приложениями. В ПЗ они получат буквы вида Г.1, Г.2 (Г --- буква РД), а в
-% отдельно собираемом РД --- А, Б.
-\newcommand{\kit@parent}{}
-\newcommand{\kit@regchild}[1]{%
-  \stepcounter{kitpos}%
-  \csedef{kit@cpos@#1}{\thekitpos}%
-  \csedef{kit@parent@#1}{\kit@parent}%
-}
-\newcommand{\DocChildren}[2]{%
-  \setcounter{kitpos}{0}%
-  \renewcommand{\kit@parent}{#1}%
-  \forcsvlist{\kit@regchild}{#2}%
-}
-
 %%% Буква приложения для документа #1 с учётом состава комплекта %%%
-%  - документ собирается отдельно (он главный) или лежит прямо в списке
-%    \PZAppendices --- буква по порядку в списке (нет в списке --- А);
-%  - документ задан как приложение документа-родителя (\DocChildren): если
-%    главный документ --- сам родитель, то А, Б, ...; иначе <буква родителя>.<номер>.
+%  - документ есть в списке \PZAppendices --- буква по порядку в списке;
+%  - иначе (например, документ собирается отдельно) --- А.
 % \ifcsname ... \endcsname --- «существует ли команда с таким именем»: раскрываемая
 % проверка, поэтому \DocLetter можно использовать в \typeout и в номерах рисунков.
 \newcommand{\DocLetter}[1]{%
-  \ifcsname kit@parent@#1\endcsname
-    \ifcsname doc@isroot@\csname kit@parent@#1\endcsname\endcsname
-      \KitLetter{\csname kit@cpos@#1\endcsname}%
-    \else
-      \ifcsname kit@pos@\csname kit@parent@#1\endcsname\endcsname
-        \DocLetter{\csname kit@parent@#1\endcsname}.\csname kit@cpos@#1\endcsname
-      \else
-        \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
-      \fi
-    \fi
-  \else
-    \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
-  \fi
+  \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
 }
 
 
@@ -1259,9 +1226,6 @@
 % Папки с текстом документов (рядом с главными файлами)
 \csdef{doc@pz@dir}{PZ}
 \csdef{doc@tz@dir}{TZ}
-\csdef{doc@tp@dir}{TP}
-\csdef{doc@rd@dir}{RD}
-\csdef{doc@ro@dir}{RO}
 \csdef{doc@rsp@dir}{RSP}
 
 %%%% ===== БЫВШИЙ common/docs.tex ===== %%%%
@@ -1275,7 +1239,7 @@
 % \csuse{имя} --- команда etoolbox: подставляет макрос с именем «имя»
 \newcommand{\DocInfo}[2]{\csuse{doc@#1@#2}}
 
-% Код документа: общий код работы + суффикс документа (МД–09.04.04–10.19-04–19-91)
+% Код документа: общий код работы + суффикс документа (ВКРБ–09.03.04–10.19-04–19-91)
 \newcommand{\DocCode}[1]{\workCode–\DocInfo{#1}{suffix}}
 
 %%% Вид работы, направление и код работы, собираемые из полей settings.tex %%%
@@ -1294,7 +1258,7 @@
 \newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
 
 %%% Какой документ собирается %%%
-% \DocRoot --- главный документ сборки: pz, tz, tp, rd, ro, rsp (для full.tex --- pz).
+% \DocRoot --- главный документ сборки: pz, tz, rsp (для full.tex --- pz).
 % \CurrentDoc --- документ, текст которого обрабатывается сейчас (совпадает с
 % \DocRoot: документы больше не вкладываются друг в друга).
 \newcommand{\DocRoot}{pz}
@@ -1314,7 +1278,7 @@
   % https://tex.stackexchange.com/a/156050
   \gappto\captionsrussian{\input{vkr-names.def}} % for polyglossia and babel
   \input{vkr-names.def}
-  \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} tp=\DocLetter{tp} rd=\DocLetter{rd} ro=\DocLetter{ro} rsp=\DocLetter{rsp}}%
+  \typeout{Document: \DocInfo{\DocRoot}{abbr} (\DocInfo{\DocRoot}{name}); appendix letters: tz=\DocLetter{tz} rsp=\DocLetter{rsp}}%
 }
 
 %%% Верхний колонтитул: код документа, которому принадлежит страница %%%
