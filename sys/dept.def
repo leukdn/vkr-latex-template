@@ -75,3 +75,9 @@
 \DefineDocType{pz} {ПЗ} {Пояснительная записка}               {ПОЯСНИТЕЛЬНАЯ ЗАПИСКА}                {81} {no}
 \DefineDocType{tz} {ТЗ} {Техническое задание}                 {ТЕХНИЧЕСКОЕ ЗАДАНИЕ}                  {91} {yes}
 \DefineDocType{rsp}{РСП}{Руководство системного программиста} {РУКОВОДСТВО СИСТЕМНОГО ПРОГРАММИСТА} {32} {no}
+
+%%% Справка о заимствованиях %%%
+% Значение по умолчанию на случай, если в settings.tex нет \antiplagiatPDF
+% (старые settings.tex). true --- вставить images/antiplagiat.pdf в PDF,
+% false --- только лист-разделитель.
+\providecommand{\antiplagiatPDF}{true}

@@ -1389,6 +1389,51 @@
   \end{center}%
 }
 
+%%% Приложения ПЗ по списку \PZAppendices: \PZAppendixList %%%
+% Для каждого элемента списка (antiplagiat, tz, rsp, ...) \PZAppendixPage{имя}
+% печатает лист-разделитель «Приложение А» + название (по центру, как в образце
+% ВКР кафедры) и вносит его в содержание. Тексты ТЗ и РСП в ПЗ не вставляются:
+% это отдельные документы (tz.tex, rsp.tex), в ПЗ для них только разделитель.
+% У antiplagiat после разделителя вставляется PDF справки (если \antiplagiatPDF = true).
+\csdef{kit@title@antiplagiat}{Справка о результатах проверки выпускной квалификационной работы на наличие заимствований}
+% Название приложения: для документа комплекта --- его название из sys/dept.def,
+% для antiplagiat --- строка выше, для любого другого имени --- само имя.
+\newcommand{\KitAppTitle}[1]{%
+  \ifcsname kit@title@#1\endcsname\csuse{kit@title@#1}%
+  \else\ifcsname doc@#1@name\endcsname\csuse{doc@#1@name}\else #1\fi\fi}
+% \vspace*{\stretch{1}} --- пружина: два таких отступа ставят текст по вертикали посередине.
+% \thispagestyle{plain} --- колонтитул с кодом документа и номером страницы.
+\newcommand{\PZAppendixPage}[1]{%
+  \clearpage
+  \addcontentsline{toc}{chapter}{Приложение~\DocLetter{#1}\ --- \KitAppTitle{#1}}%
+  \thispagestyle{plain}%
+  \vspace*{\stretch{1}}%
+  \begin{center}
+    Приложение~\DocLetter{#1}\par
+    \KitAppTitle{#1}\par
+  \end{center}%
+  \vspace*{\stretch{1}}%
+  \clearpage
+  \ifstrequal{#1}{antiplagiat}{\KitInsertAntiplagiat}{}%
+}
+% Вставка PDF справки. \IfFileExists --- «есть ли такой файл». \includepdf (pdfpages)
+% вставляет страницы PDF как страницы документа (счётчик страниц увеличивается, поэтому
+% они входят в «Листов»). scale=0.85 уменьшает страницу справки, чтобы колонтитул
+% (код документа сверху, номер снизу) не налезал на её текст; pages=- --- все страницы.
+\newcommand{\KitInsertAntiplagiat}{%
+  \ifdefstring{\antiplagiatPDF}{true}{%
+    \IfFileExists{images/antiplagiat.pdf}{%
+      \includepdf[pages=-,scale=0.85,pagecommand={\thispagestyle{plain}}]{images/antiplagiat.pdf}%
+    }{%
+      \thispagestyle{plain}%
+      \fixme{Вставьте справку: images/antiplagiat.pdf}\clearpage
+    }%
+  }{}%
+}
+\newcommand{\PZAppendixList}{%
+  \expandafter\forcsvlist\expandafter\PZAppendixPage\expandafter{\kit@pzlist}%
+}
+
 
 %%%% ===== ТИТУЛЬНЫЕ ЛИСТЫ ===== %%%%
 \RequirePackage{vkr-titles}     % бывший common/titles.tex (sys/vkr-titles.sty)
