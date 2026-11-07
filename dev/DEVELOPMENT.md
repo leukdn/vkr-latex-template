@@ -10,6 +10,7 @@
 | `master` | моя ВКР (Сало) | только Overleaf «ВКР Сало» (`origin`, ветка `main`) |
 
 - `github` — публичный репозиторий. **Ветка `master` туда не уходит никогда** (там мои данные). Защита: `remote.github.push = refs/heads/template:refs/heads/main`; перед push проверять `git remote -v` и `git branch -vv`.
+- Дополнительно стоит hook `.git/hooks/pre-push` (в репозиторий не попадает; при новом клоне создать заново): он блокирует push на GitHub всего, что не входит в `template`, даже при явной команде `git push github master`.
 - Overleaf принимает только ветку `main`: `git push ov-template template:main`, `git push origin master:main`.
 - `core.longpaths true` (длинные пути Windows).
 
