@@ -237,7 +237,7 @@
 \setcounter{intvl}{3}               % Коэффициент кратности к размеру шрифта
 
 %% Отступы у заголовков в тексте %%
-\setcounter{otstup}{0}              % 0 --- без отступа; 1 --- абзацный отступ
+\setcounter{otstup}{1}              % 0 --- без отступа; 1 --- абзацный отступ (методичка, п. 12: с абзацного отступа)
 
 %% Нумерация формул, таблиц и рисунков %%
 % Нумерация формул
@@ -273,7 +273,7 @@
                               %       отделены точкой с пробелом.
 
 %% Выравнивание заголовков в тексте %%
-\setcounter{headingalign}{0}  % 0 --- по центру;
+\setcounter{headingalign}{1}  % 0 --- по центру;
                               % 1 --- по левому краю
 
 %% Размеры заголовков в тексте %%
@@ -556,7 +556,7 @@
                                 % \DeclareRobustCommand protects \fixme
                                 % from expanding inside \MakeUppercase
 \AtBeginDocument{%
-    \setlength{\parindent}{2.5em}                   % Абзацный отступ. Должен быть одинаковым по всему тексту и равен пяти знакам (ГОСТ Р 7.0.11-2011, 5.3.7).
+    \setlength{\parindent}{1.25cm}                  % Абзацный отступ 1,25 см (методичка, приложение А, п. 7, стр. 45)
 }
 
 %%% Таблицы %%%
@@ -820,8 +820,8 @@
 %\setSpacing{1.42}   % Полуторный интервал, подобный Ворду (возможно, стоит включать вместе с предыдущей строкой)
 
 %%% Макет страницы %%%
-% Выставляем значения полей (ГОСТ 7.0.11-2011, 5.3.7)
-\geometry{a4paper, top=2cm, bottom=2cm, left=2.5cm, right=1cm, nofoot, nomarginpar} %, heightrounded, showframe
+% Поля по методичке кафедры (приложение А, п. 6, стр. 45): левое 3 см, правое 1,5 см, верхнее и нижнее 2 см
+\geometry{a4paper, top=2cm, bottom=2cm, left=3cm, right=1.5cm, nofoot, nomarginpar} %, heightrounded, showframe
 \setlength{\topskip}{0pt}   %размер дополнительного верхнего поля
 \setlength{\footskip}{12.3pt} % снимет warning, согласно https://tex.stackexchange.com/a/334346
 
@@ -840,6 +840,7 @@
 \brokenpenalty=4991     % Ограничение на разрыв страницы, если строка заканчивается переносом
 
 %%% Блок управления параметрами для выравнивания заголовков в тексте %%%
+\setlength{\parindent}{1.25cm}  % сразу, чтобы отступ заголовков (ниже) считался от 1,25 см, а не от значения по умолчанию
 \newlength{\otstuplen}
 \setlength{\otstuplen}{\theotstup\parindent}
 \ifnumequal{\value{headingalign}}{0}{% выравнивание заголовков в тексте
@@ -858,7 +859,7 @@
 \setrmarg{2.55em plus1fil}                             %To have the (sectional) titles in the ToC, etc., typeset ragged right with no hyphenation
 \renewcommand{\cftchapterpagefont}{\normalfont}        % нежирные номера страниц у глав в оглавлении
 \renewcommand{\cftchapterleader}{\cftdotfill{\cftchapterdotsep}}% нежирные точки до номеров страниц у глав в оглавлении
-%\renewcommand{\cftchapterfont}{}                       % нежирные названия глав в оглавлении
+\renewcommand{\cftchapterfont}{\normalfont}              % нежирные названия глав в оглавлении (методичка, п. 19: простой стиль)
 
 \ifnumgreater{\value{headingdelim}}{0}{%
     \renewcommand\cftchapteraftersnum{.\space}       % добавляет точку с пробелом после номера раздела в оглавлении
@@ -906,17 +907,22 @@
 %%% Оформление заголовков глав, разделов, подразделов %%%
 %% Работа должна быть выполнена ... размером шрифта 12-14 пунктов (ГОСТ Р 7.0.11-2011, 5.3.8). То есть не должно быть надписей шрифтом более 14. Так и поставим.
 %% Эти установки будут давать одинаковый результат независимо от выбора базовым шрифтом 12 пт или 14 пт
-\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont\bfseries}
+% «Интервал» (\vkrIntvl) --- высота одной строки текста (шаг строк с учётом межстрочного
+% интервала). В нём измеряются отбивки у заголовков (см. ниже). Точное значение
+% берётся в начале документа, когда известны шрифт и межстрочный интервал.
+\newlength{\vkrIntvl}
+\setlength{\vkrIntvl}{21pt}
+\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont}  % заголовки обычным (не жирным) шрифтом, как в образце ПЗ кафедры
 
 \makechapterstyle{thesisgost}{%
     \chapterstyle{default}
     \setlength{\beforechapskip}{0pt}
     \setlength{\midchapskip}{0pt}
-    \setlength{\afterchapskip}{\theintvl\curtextsize}
+    \setlength{\afterchapskip}{2\vkrIntvl}
     \renewcommand*{\chapnamefont}{\basegostsectionfont}
     \renewcommand*{\chapnumfont}{\basegostsectionfont}
     \renewcommand*{\chaptitlefont}{\basegostsectionfont}
-    \renewcommand*{\chapterheadstart}{}
+    \renewcommand*{\chapterheadstart}{\addvspace{2\vkrIntvl}}
     \ifnumgreater{\value{headingdelim}}{0}{%
         \renewcommand*{\afterchapternum}{.\space}   % добавляет точку с пробелом после номера раздела
     }{%
@@ -952,12 +958,39 @@
 }{}%
 
 %%% Интервалы между заголовками
-\setbeforesecskip{\theintvl\curtextsize}% Заголовки отделяют от текста сверху и снизу тремя интервалами (ГОСТ Р 7.0.11-2011, 5.3.5).
-\setaftersecskip{\theintvl\curtextsize}
-\setbeforesubsecskip{\theintvl\curtextsize}
-\setaftersubsecskip{\theintvl\curtextsize}
-\setbeforesubsubsecskip{\theintvl\curtextsize}
-\setaftersubsubsecskip{\theintvl\curtextsize}
+% Интервалы у заголовков по методичке (стр. 46, п. 12) и образцу ПЗ кафедры:
+% два интервала до заголовка и два после него (до текста), а между заголовком
+% раздела и сразу идущим за ним подзаголовком --- один интервал.
+% «Интервал» --- одна строка текста при полуторном интервале и шрифте 14 пт (24,4 пт).
+% Отбивку ДО подзаголовка делает \vkrHeadGap (ниже), а «до»-интервалы memoir обнулены:
+%  - после текста \vkrHeadGap добавляет 2 интервала;
+%  - сразу после другого заголовка (раздела) он вычитает один интервал из «после»-интервала
+%    раздела, и между ними остаётся один интервал.
+% Признак «только что был заголовок» --- флаг \ifvkr@ah: его включает \@afterheading
+% (команда LaTeX после любого заголовка), выключает начало любого абзаца (хук para/begin).
+% \lastskip для этого не годится: заголовок к этому моменту уже ушёл на страницу.
+\setbeforesecskip{0pt}
+\setbeforesubsecskip{0pt}
+\setbeforesubsubsecskip{0pt}
+% \baselinestretch\baselineskip --- шаг строк (\baselinestretch ставит \OnehalfSpacing*).
+\AtBeginDocument{%
+  \setlength{\vkrIntvl}{\baselinestretch\baselineskip}%
+  \setaftersecskip{2\vkrIntvl}%
+  \setaftersubsecskip{2\vkrIntvl}%
+  \setaftersubsubsecskip{2\vkrIntvl}%
+  \setlength{\afterchapskip}{2\vkrIntvl}%
+}
+\newif\ifvkr@ah
+\pretocmd{\@afterheading}{\global\vkr@ahtrue}{}{\PackageWarning{vkr}{не удалось подправить \string\@afterheading}}
+\AddToHook{para/begin}{\global\vkr@ahfalse}
+\newcommand{\vkrHeadGap}{\ifvkr@ah\vskip-1\vkrIntvl\else\vskip2\vkrIntvl\fi}
+\pretocmd{\section}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\section}}
+\pretocmd{\subsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsection}}
+\pretocmd{\subsubsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsubsection}}
+% Новая глава не начинается с новой страницы (методичка, приложение А, п. 10, стр. 45:
+% «Каждая новая глава не начинается с новой страницы»). \clearforchapter --- команда
+% memoir, которая перед \chapter ставит конец страницы; делаем её пустой.
+\renewcommand{\clearforchapter}{}
 
 %%% Вертикальные интервалы глав (\chapter) в оглавлении как и у заголовков
 % раскомментировать следующие 2
