@@ -31,14 +31,14 @@
     git push github vX.Y
     git push ov-template template:main
 
-Проверка ветки template скиллом: `ol.py check --base ov-template/main` (без `ol.py push`; push вручную, как выше).
+Ветка `template` проверяется только сборкой `pz`, `tz`, `rsp` через `dev/build.ps1` (XeLaTeX и LuaLaTeX): код возврата 0, в логах нет ошибок и `undefined`. `ol.py check` для `template` не годится: он всегда сверяется с `origin/main` (проект ВКР) и отвечает OUTDATED. Скилл (`ol.py check`, `ol.py push`) используется только на `master`. В `template` push делается вручную, как выше.
 
 ## Перенос обновления шаблона в мою ВКР
 
     git checkout master
     git merge template
     # конфликты: sys/ — версия template; settings.tex и тексты — мои
-    ol.py check          # скилл настроен на master: xelatex, pz.tex, TeX Live 2026
+    ol.py check          # только на master; скилл настроен на master: xelatex, pz.tex, TeX Live 2026
     git push origin master:main
 
 ## Сборка
