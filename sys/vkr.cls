@@ -817,7 +817,7 @@
 %% И правит сразу и в таблицах (если со звёздочкой)
 %\DoubleSpacing*     % Двойной интервал
 \OnehalfSpacing*    % Полуторный интервал
-%\setSpacing{1.42}   % Полуторный интервал, подобный Ворду (возможно, стоит включать вместе с предыдущей строкой)
+\setSpacing{1.42}   % Полуторный интервал, как в Word (шаг строк 24,4 пт, как в образцах ПЗ кафедры); без этой строки memoir даёт 1,25 (21 пт)
 
 %%% Макет страницы %%%
 % Поля по методичке кафедры (приложение А, п. 6, стр. 45): левое 3 см, правое 1,5 см, верхнее и нижнее 2 см
@@ -972,9 +972,9 @@
 \setbeforesecskip{0pt}
 \setbeforesubsecskip{0pt}
 \setbeforesubsubsecskip{0pt}
-% \baselinestretch\baselineskip --- шаг строк (\baselinestretch ставит \OnehalfSpacing*).
+% \baselineskip после \normalsize --- шаг строк основного текста (межстрочный интервал уже учтён).
 \AtBeginDocument{%
-  \setlength{\vkrIntvl}{\baselinestretch\baselineskip}%
+  \normalsize\setlength{\vkrIntvl}{\baselineskip}%
   \setaftersecskip{2\vkrIntvl}%
   \setaftersubsecskip{2\vkrIntvl}%
   \setaftersubsubsecskip{2\vkrIntvl}%
@@ -990,7 +990,9 @@
 % Новая глава не начинается с новой страницы (методичка, приложение А, п. 10, стр. 45:
 % «Каждая новая глава не начинается с новой страницы»). \clearforchapter --- команда
 % memoir, которая перед \chapter ставит конец страницы; делаем её пустой.
-\renewcommand{\clearforchapter}{}
+% Переключатель \chapterNewPage задан в sys/dept.def (false/true), решение принимаем
+% в начале документа, когда настройки уже прочитаны. \ifdefstring --- сравнение макроса со строкой.
+\AtBeginDocument{\ifdefstring{\chapterNewPage}{true}{}{\renewcommand{\clearforchapter}{}}}
 
 %%% Вертикальные интервалы глав (\chapter) в оглавлении как и у заголовков
 % раскомментировать следующие 2
