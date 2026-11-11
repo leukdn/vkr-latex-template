@@ -550,11 +550,26 @@
 
 %%%% ===== БЫВШИЙ common/styles.tex ===== %%%%
 %%% Шаблон %%%
-\DeclareRobustCommand{\fixme}{\textcolor{red}}  % решаем проблему превращения
-                                % названия цвета в результате \MakeUppercase,
-                                % http://tex.stackexchange.com/a/187930,
-                                % \DeclareRobustCommand protects \fixme
-                                % from expanding inside \MakeUppercase
+%%% Заглушки \fixme и режим чистовика %%%
+% \fixme{текст} --- красная заглушка, которую нужно заменить своим текстом.
+% Режим чистовика задаётся в settings.tex: \newcommand{\finalMode}{true} (по умолчанию
+% false, см. sys/dept.def). Когда он включён, \fixme не красит текст, а останавливает
+% сборку ошибкой: в итоговой работе заглушек быть не должно.
+% \DeclareRobustCommand --- «устойчивая» команда: не ломается внутри \MakeUppercase
+% (http://tex.stackexchange.com/a/187930) и других местах, где текст раскрывается.
+% \detokenize --- превращает текст заглушки в обычные символы, чтобы его можно было
+% безопасно вставить в сообщение об ошибке. \ClassError{класс}{сообщение}{подсказка} ---
+% ошибка, которую видно и в логе, и в Overleaf.
+\newcommand{\vkr@fixme}[1]{%
+  \ifdefstring{\finalMode}{true}{%
+    \ClassError{vkr}{Осталась незаполненная заглушка: \detokenize{#1}}%
+      {Режим чистовика (\string\finalMode=true в settings.tex): замените заглушку своим текстом или поставьте false.}%
+    #1%
+  }{%
+    \textcolor{red}{#1}%
+  }%
+}
+\DeclareRobustCommand{\fixme}[1]{\vkr@fixme{#1}}
 \AtBeginDocument{%
     \setlength{\parindent}{1.25cm}                  % Абзацный отступ 1,25 см (методичка, приложение А, п. 7, стр. 45)
 }
@@ -983,6 +998,22 @@
 \newif\ifvkr@ah
 \pretocmd{\@afterheading}{\global\vkr@ahtrue}{}{\PackageWarning{vkr}{не удалось подправить \string\@afterheading}}
 \AddToHook{para/begin}{\global\vkr@ahfalse}
+%%% Чистовик: всё чёрное (\finalMode = true) %%%
+% В итоговой работе цвет не допускается (методичка, приложение А, п. 8). Цвета ссылок
+% и листингов переопределяются на чёрный в начале документа, когда настройки уже
+% прочитаны. \definecolor --- задать цвет по имени; прежние имена (linkcolor и др.)
+% остаются, меняется только их значение.
+\AtBeginDocument{%
+  \ifdefstring{\finalMode}{true}{%
+    \definecolor{linkcolor}{rgb}{0,0,0}%
+    \definecolor{citecolor}{rgb}{0,0,0}%
+    \definecolor{urlcolor}{rgb}{0,0,0}%
+    \definecolor{ForestGreen}{rgb}{0,0,0}%
+    \definecolor{Mahogany}{rgb}{0,0,0}%
+    \definecolor{Gray}{rgb}{0,0,0}%
+    \typeout{Режим чистовика включён: цвет отключён, заглушки \string\fixme дают ошибку}%
+  }{}%
+}
 \newcommand{\vkrHeadGap}{\ifvkr@ah\vskip-1\vkrIntvl\else\vskip2\vkrIntvl\fi}
 \pretocmd{\section}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\section}}
 \pretocmd{\subsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsection}}
