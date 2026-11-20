@@ -35,6 +35,9 @@
 % То же, но ширина поля подгоняется под текст или подпись (что шире)
 \newcommand{\TitleFieldAuto}[2]{%
   \settowidth{\titlelen}{#2}%
+  % запас ширины 0,5em: при точном совпадении ширины текст в поле мог перенестись
+  % по тире (так «Обозначение» занимало две строки и обложка не помещалась на лист)
+  \addtolength{\titlelen}{0.5em}%
   \ifdim\titlelen<4cm \setlength{\titlelen}{4cm}\fi
   \TitleField{\titlelen}{#1}{#2}%
 }
@@ -264,6 +267,12 @@
 %%% Титульные листы пояснительной записки: обложка, задание, титульный лист %%%
 \newcommand{\TitlePZ}{%
   % --- Лист 1: обложка ---
+  % Окружение center ставит вокруг себя отбивку \topsep (14 pt) --- на форме (стр. 60
+  % методички) таких зазоров нет, и обложка не помещалась на лист. Группа
+  % \begingroup...\endgroup обнуляет отбивки только на этом листе; оставшееся место
+  % делят между собой пружины \vfill, как на образце.
+  \begingroup
+  \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}%
   \thispagestyle{empty}%
   \begin{center}
   \TitleHeading
@@ -280,18 +289,15 @@
   \hfill
   на тему\par
   \TitleLongLine{}{\workTitle}
-  \smallskip
   \noindent Автор~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{8cm}{фамилия, имя, отчество}{\studentFio}\par
   \noindent Обозначение~\TitleFieldAuto{код документа}{\workCode}\par
   \noindent Группа~\TitleField{3cm}{шифр группы}{\studentGroup}\par
   \noindent Направление~\TitleField{25.9em}{код и наименование направления, наименование программы (профиля)}{\directionCode\ --- \directionName, \programName}\par
-  \smallskip
   \noindent Руководитель работы~\TitleField{6cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
-  \smallskip
   \noindent Консультанты по разделам:\par
   \TitleConsultant
   \TitleConsultant
@@ -301,6 +307,7 @@
   \TitleField{5cm}{инициалы и фамилия}{\normControllerFioShort}\par
   \vfill
   \TitleCityYearCover
+  \endgroup
   % --- Лист 2: задание на работу (двусторонний лист, считается за одну страницу) ---
   \clearpage
   \thispagestyle{empty}%

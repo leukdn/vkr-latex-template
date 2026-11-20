@@ -1429,7 +1429,13 @@
 %   \MakeContents  --- оглавление на отдельной странице (после аннотации).
 % Конец документа (метка для подсчёта «Листов» и числа рисунков, таблиц)
 % ставится сам, вручную ничего писать не нужно.
-\newcommand{\MakeTitle}{\DocTitle{\DocRoot}}
+% \DocTitle сравнивает свой аргумент со строкой «pz» (\ifstrequal), а \ifstrequal не
+% раскрывает команды: из-за этого \DocRoot никогда не равнялся «pz», и обложка с заданием
+% не печатались. \edef раскрывает \DocRoot в обычный текст («pz») заранее, \expandafter
+% передаёт в \DocTitle уже готовое значение.
+\newcommand{\MakeTitle}{%
+  \edef\vkr@titleroot{\DocRoot}%
+  \expandafter\DocTitle\expandafter{\vkr@titleroot}}
 \newcommand{\MakeContents}{\clearpage\DocContents\clearpage}
 \AtEndDocument{\DocFinish{\DocRoot}}
 
