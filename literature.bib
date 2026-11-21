@@ -1,95 +1,126 @@
 % literature.bib --- ЕДИНСТВЕННЫЙ файл литературы для всех документов комплекта.
 % Список литературы печатается только в пояснительной записке (pz.tex); в тексте
-% любого документа на запись ссылаются по её ключу: \cite{Sokolov},
-% \cite[с.~54]{Sokolov}, несколько источников сразу: \cite{Sokolov,Article}.
-% Каждая запись начинается со знака «собака» и типа, затем ключ и поля через запятую
-% (смотрите примеры ниже).
-% Ниже по одному примеру основных типов источников. Замените их своими (по
-% методичке кафедры в списке должно быть не менее 25 источников).
+% любого документа на запись ссылаются по её ключу: \cite{ex-book},
+% \cite[с.~54]{ex-book}, несколько источников сразу: \cite{ex-book,ex-article}.
+% Каждая запись начинается со знака «собака» и типа, затем ключ и поля через запятую.
+%
+% Ниже по одному ПРИМЕРУ каждого вида источников (ключи начинаются с «ex-»).
+% Данные вымышленные. Когда добавите свои записи, удалите примеры (все записи с
+% ключами ex-...) вместе с командой \nocite{*} в pz.tex.
+% По методичке кафедры в списке должно быть не менее 25 источников.
 % Поле language = {russian} или {english} задаёт язык записи.
 
-% Книга (монография)
-@BOOK{Sokolov,
-  author = {Соколов, А. Н. and Сердобинцев, К. С.},
-  editor = {Бочарова, В. М.},
-  address = {Астрахань},
-  publisher = {Калиниградский ЮИ МВД России},
-  title = {Гражданское общество: проблемы формирования и развития (философский и юридический аспекты) : монография},
-  year = {2009},
-  numpages = {218},
+% Книга
+@BOOK{ex-book,
+  author = {Иванов, И. И. and Петров, П. П.},
+  address = {М.},
+  publisher = {Наука},
+  title = {Основы программной инженерии : учебник},
+  year = {2019},
+  numpages = {320},
   language = {russian}
 }
 
-
 % Статья в журнале
-@ARTICLE{Article,
+@ARTICLE{ex-article,
+  author   = {Сидорова, А. В.},
+  title    = {Автоматизация оформления выпускных работ},
+  journal  = {Программные продукты и системы},
+  year     = {2021},
+  number   = {3},
+  pages    = {45-52},
+  volume   = {34},
+  language = {russian}
+}
+
+% Электронный ресурс (сайт)
+@online{ex-site,
+  title   = {Документация по языку {LaTeX}},
+  author  = {{Проект LaTeX}},
+  medium  = {Электронный ресурс},
+  url     = {https://www.latex-project.org/help/documentation/},
+  urldate = {15.09.2026},
+  language = {russian}
+}
+
+% Стандарт (ГОСТ)
+@BOOK{ex-gost,
+  title = {ГОСТ 7.32-2017 Система стандартов по информации, библиотечному и издательскому делу. Отчет о научно-исследовательской работе. Структура и правила оформления},
+  address = {М.},
+  publisher = {Стандартинформ},
+  year = {2017},
+  numpages = {32},
+  language = {russian}
+}
+
+% Закон
+@MISC{ex-law,
+  title  = {О персональных данных : Федеральный закон от 27.07.2006 № 152-ФЗ},
+  note   = {Собрание законодательства Российской Федерации. 2006. № 31 (ч. 1). Ст. 3451},
+  year   = {2006},
+  language = {russian}
+}
+
+% Приказ
+@MISC{ex-order,
+  title  = {Об утверждении порядка проведения государственной итоговой аттестации по образовательным программам высшего образования : Приказ Минобрнауки России от 29.06.2015 № 636},
+  address = {М.},
+  year   = {2015},
+  language = {russian}
+}
+
+% Свидетельство о регистрации программы для ЭВМ
+@MISC{ex-program,
+  author = {Козлов, К. К.},
+  title  = {Программа для автоматического форматирования отчётов : свидетельство о государственной регистрации программы для ЭВМ № 2020612345},
+  address = {М.},
+  publisher = {Федеральная служба по интеллектуальной собственности},
+  year   = {2020},
+  language = {russian}
+}
+
+% Книга на иностранном языке
+@BOOK{ex-foreign-book,
+  author    = {Knuth, Donald E.},
+  title     = {The {TeX}book},
+  address   = {Reading, MA},
+  publisher = {Addison-Wesley},
+  year      = {1984},
+  numpages  = {483},
+  language  = {english}
+}
+
+% Статья на иностранном языке
+@ARTICLE{ex-foreign-article,
   author   = {Peter Adams},
   title    = {The title of the work},
   journal  = {The name of the journal},
   year     = {1993},
   number   = {2},
   pages    = {201-213},
-  month    = {7},
-  note     = {An optional note},
   volume   = {4},
   language = {english}
 }
 
-
 % Доклад на конференции
-@CONFERENCE{Conference,
-  author       = {Peter Draper},
-  title        = {The title of the work},
-  booktitle    = {The title of the book},
-  year         = {1993},
-  editor       = {The editor},
-  volume       = {4},
-  series       = {5},
-  pages        = {213},
-  address      = {The address of the publisher},
-  month        = {7},
-  organization = {The organization},
-  publisher    = {The publisher},
-  note         = {An optional note},
-  language     = {english}
+@CONFERENCE{ex-conference,
+  author       = {Петров, П. П.},
+  title        = {Шаблоны оформления документов на LaTeX},
+  booktitle    = {Современные информационные технологии : сборник трудов конференции},
+  year         = {2022},
+  address      = {Волгоград},
+  publisher    = {ВолгГТУ},
+  pages        = {120-123},
+  language     = {russian}
 }
-
-
-% Стандарт (ГОСТ)
-@BOOK{Gost.7.0.53,
-  title = {ГОСТ Р 7.0.53-2007 Система стандартов по информации, библиотечному и издательскому делу. Издания. Международный стандартный книжный номер. Использование и издательское оформление.},
-  address = {М.},
-  publisher = {Стандартинформ},
-  year = {2007},
-  numpages = {5},
-  language = {russian}
-}
-
-
-% Электронный ресурс
-@online{medvedev2006jelektronnye,
-  title={Электронные компоненты и монтажные подложки},
-  author={Медведев, А. М.},
-  journal={Компоненты и технологии},
-  number={12},
-  pages={124--134},
-  year={2006},
-  medium={Электронный ресурс},
-  url = {http://www.kit-e.ru/articles/elcomp/2006\_12\_124.php},
-  urldate = {19.01.2015},
-  language = {russian}
-}
-
 
 % Диссертация
-@PHDTHESIS{Phdthesis,
-  author       = {Peter Joslin},
-  title        = {The title of the work},
-  school       = {The school where the thesis was written},
-  year         = {1993},
-  address      = {The address of the publisher},
-  month        = {7},
-  note         = {An optional note},
-  language     = {english}
+@PHDTHESIS{ex-thesis,
+  author   = {Смирнов, С. С.},
+  title    = {Методы автоматизации вёрстки технической документации : дис. ... канд. техн. наук},
+  school   = {Волгоградский государственный технический университет},
+  address  = {Волгоград},
+  year     = {2018},
+  numpages = {150},
+  language = {russian}
 }
-

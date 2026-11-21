@@ -570,6 +570,16 @@
   }%
 }
 \DeclareRobustCommand{\fixme}[1]{\vkr@fixme{#1}}
+% \howto{текст} --- памятка «как это сделать» в примере pz.tex: синий курсив с
+% приставкой «Как это сделать:». Как и \fixme, в режиме чистовика останавливает сборку
+% ошибкой: перед сдачей все памятки нужно удалить вместе с примерами.
+% (в тексте памятки нельзя писать \verb; команды печатаются через \texttt{\textbackslash имя}).
+\newcommand{\howto}[1]{%
+  \ifdefstring{\finalMode}{true}{%
+    \ClassError{vkr}{Осталась памятка \string\howto: \detokenize{#1}}%
+      {Режим чистовика (\string\finalMode=true в settings.tex): удалите пример и памятку или поставьте false.}%
+  }{}%
+  \begingroup\itshape\textcolor{blue}{Как это сделать: #1}\endgroup}
 \AtBeginDocument{%
     \setlength{\parindent}{1.25cm}                  % Абзацный отступ 1,25 см (методичка, приложение А, п. 7, стр. 45)
 }
@@ -1221,6 +1231,12 @@
 \newfloat[chapter]{ListingEnv}{lol}{Листинг}
 
 \renewcommand{\lstlistingname}{Листинг}
+% Название листинга: «Листинг 4.1 – Название» (тире, как у рисунков и таблиц, а не
+% двоеточие), слева. Перед листингом резервируется место, чтобы название не оторвалось
+% от кода на предыдущую страницу (\needspace --- команда memoir: «если до конца страницы
+% меньше указанного места, начать новую страницу»).
+\captionsetup[lstlisting]{labelsep=figsep,justification=justified,singlelinecheck=false}
+\BeforeBeginEnvironment{lstlisting}{\needspace{8\baselineskip}}
 
 %Общие счётчики окружений листингов
 %http://tex.stackexchange.com/questions/145546/how-to-make-figure-and-listing-share-their-counter

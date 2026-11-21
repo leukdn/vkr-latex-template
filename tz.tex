@@ -167,13 +167,19 @@
 % «Приложение Б.1 ...»; буква Б берётся из порядка в \PZAppendices (settings.tex).
 % Рисунки и таблицы внутри нумеруются с этим префиксом: Рисунок Б.1.1, Таблица Б.2.1.
 \dappendix{Диаграммы вариантов использования}
-% Диаграмма вариантов использования («Use Case»). Пример вставки рисунка:
-%   \begin{figure}[htbp]
-%     \centering
-%     \includegraphics[width=0.9\textwidth]{images/usecase.pdf}
-%     \caption{Диаграмма вариантов использования}
-%     \label{fig:tz:usecase}
-%   \end{figure}
+% Диаграмма вариантов использования («Use Case»).
+\howto{рисунок в приложении --- обычное окружение \texttt{figure}: номер получает букву
+приложения и номер приложения («Рисунок Б.1.1»). Вместо рамки вставьте картинку командой
+\texttt{\textbackslash includegraphics} (файл в папке \texttt{images/}). На рисунок нужна
+ссылка в тексте: \texttt{рисунке\textasciitilde\textbackslash ref\{ключ\}}.}
+
+Диаграмма вариантов использования приведена на рисунке~\ref{fig:tz:usecase}.
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox[c][4cm][c]{9cm}{\centering Здесь будет диаграмма}}
+  \caption{Диаграмма вариантов использования}\label{fig:tz:usecase}
+\end{figure}
+
 \fixme{Вставьте диаграмму вариантов использования.}
 
 \dappendix{Сценарии вариантов использования}
