@@ -257,7 +257,7 @@
                             % 1 --- Стр. над номерами страниц (дважды
                             %       компилировать после изменения настройки)
 \settocdepth{subsection}    % до какого уровня подразделов выносить в оглавление
-\setsecnumdepth{subsection} % до какого уровня нумеровать подразделы
+\setsecnumdepth{subsubsection} % до какого уровня нумеровать (1.1.1.1 --- четвёртый уровень, методичка п. 13); в содержание выносятся только три уровня (\settocdepth выше)
 
 
 %% Текст и форматирование заголовков %%
@@ -308,7 +308,7 @@
 \newcommand{\tabjust}{justified}
 
 % Разделитель записи «Таблица #» и названия таблицы
-\newcommand{\tablabelsep}{~\cyrdash\ }
+\newcommand{\tablabelsep}{~--\ }   % «--» даёт одно короткое тире «–» (как в методичке и образце); \cyrdash давал два подряд
 
 %%% Настройки форматирования таблицы `split`
 
@@ -326,7 +326,7 @@
 
 %% Подпись рисунков %%
 %Разделитель записи «Рисунок #» и названия рисунка
-\newcommand{\figlabelsep}{~\cyrdash\ }  % (ГОСТ 2.105, 4.3.1)
+\newcommand{\figlabelsep}{~--\ }  % (ГОСТ 2.105, 4.3.1); одно короткое тире «–», как в методичке
                                         % "--- здесь не работает
 
 %%% Цвета гиперссылок %%%
@@ -754,6 +754,7 @@
 \AddEnumerateCounter{\asbuk}{\russian@alph}{щ}      % Управляем списками/перечислениями через пакет enumitem, а он 'не знает' про asbuk, потому 'учим' его
 %\renewcommand{\theenumi}{\asbuk{enumi}} %первый уровень нумерации
 %\renewcommand{\labelenumi}{\theenumi)} %первый уровень нумерации
+\renewcommand{\labelenumi}{\theenumi)} % первый уровень: «1)» (методичка п. 17: «1)», «а)»)
 \renewcommand{\theenumii}{\asbuk{enumii}} %второй уровень нумерации
 \renewcommand{\labelenumii}{\theenumii)} %второй уровень нумерации
 \renewcommand{\theenumiii}{\arabic{enumiii}} %третий уровень нумерации
@@ -927,7 +928,10 @@
 % берётся в начале документа, когда известны шрифт и межстрочный интервал.
 \newlength{\vkrIntvl}
 \setlength{\vkrIntvl}{21pt}
-\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont}  % заголовки обычным (не жирным) шрифтом, как в образце ПЗ кафедры
+% \hyphenpenalty и \exhyphenpenalty = 10000 запрещают переносы слов (методичка п. 12); \raggedright
+% (выравнивание по левому краю) включается, если headingalign=1, чтобы без переносов
+% не растягивались пробелы.
+\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont\hyphenpenalty=10000 \exhyphenpenalty=10000 \ifnumequal{\value{headingalign}}{1}{\raggedright}{}}  % заголовки обычным (не жирным) шрифтом, как в образце ПЗ кафедры
 
 \makechapterstyle{thesisgost}{%
     \chapterstyle{default}
@@ -994,6 +998,12 @@
   \setaftersubsecskip{2\vkrIntvl}%
   \setaftersubsubsecskip{2\vkrIntvl}%
   \setlength{\afterchapskip}{2\vkrIntvl}%
+  % Один интервал вокруг рисунков, таблиц и формул (методичка пп. 14--16): отбивка
+  % плавающих объектов от текста и формул от текста. Значения по умолчанию (14--20 pt)
+  % были меньше интервала (около 25 pt).
+  \setlength{\intextsep}{\vkrIntvl}\setlength{\floatsep}{\vkrIntvl}\setlength{\textfloatsep}{\vkrIntvl}%
+  \setlength{\abovedisplayskip}{\vkrIntvl}\setlength{\belowdisplayskip}{\vkrIntvl}%
+  \setlength{\abovedisplayshortskip}{\vkrIntvl}\setlength{\belowdisplayshortskip}{\vkrIntvl}%
 }
 \newif\ifvkr@ah
 \pretocmd{\@afterheading}{\global\vkr@ahtrue}{}{\PackageWarning{vkr}{не удалось подправить \string\@afterheading}}
@@ -1455,7 +1465,7 @@
   \renewcommand{\thefigure}{\thedapp.\arabic{figure}}%
   \renewcommand{\thetable}{\thedapp.\arabic{table}}%
   \renewcommand{\theequation}{\thedapp.\arabic{equation}}%
-  \addcontentsline{toc}{chapter}{Приложение~\thedapp\ --- #1}%
+  \addcontentsline{toc}{chapter}{Приложение~\thedapp\ -- #1}%
   \begin{center}
   {\basegostsectionfont Приложение~\thedapp\ #1\par}
   \end{center}%
@@ -1477,7 +1487,7 @@
 % \thispagestyle{plain} --- колонтитул с кодом документа и номером страницы.
 \newcommand{\PZAppendixPage}[1]{%
   \clearpage
-  \addcontentsline{toc}{chapter}{Приложение~\DocLetter{#1}\ --- \KitAppTitle{#1}}%
+  \addcontentsline{toc}{chapter}{Приложение~\DocLetter{#1}\ -- \KitAppTitle{#1}}%
   \thispagestyle{plain}%
   \vspace*{\stretch{1}}%
   \begin{center}
@@ -1521,7 +1531,8 @@
 backend=biber,% движок
 bibencoding=utf8,% кодировка bib файла
 sorting=none,% порядок источников --- по первому упоминанию в тексте
-style=gost-numeric,% стиль цитирования и библиографии (по ГОСТ)
+bibstyle=gost-numeric,% стиль списка литературы (по ГОСТ)
+citestyle=numeric,% стиль ссылок в тексте: [1, 2, 3] через запятую (gost-numeric брал numeric-comp, он склеивал подряд идущие номера в диапазон [1--3], а методичка, стр. 55, требует запятые)
 language=autobib,% язык записи берётся из babel/polyglossia
 autolang=other,% многоязычная библиография
 clearlang=true,% сбрасывать поле language, если оно совпадает с языком документа
