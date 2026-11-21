@@ -1517,6 +1517,74 @@
 }
 
 
+%%%% ===== КОМАНДЫ ДЛЯ ТЕКСТА (примеры использования --- в pz.tex) ===== %%%%
+
+%%% «где» после формулы (методичка, п. 16) %%%
+% Окружение where: первая строка начинается со слова «где» (без двоеточия), значение
+% каждого символа --- с новой строки. Пункты пишутся командой \item (в окружении она
+% переопределена: первый \item печатает «где», остальные начинают новую строку).
+% \newif создаёт переключатель «да/нет»; \renewcommand{\item} меняет \item только
+% внутри окружения (изменение действует до его конца).
+\newif\ifvkr@wherefirst
+\newenvironment{where}
+  {\par\noindent\vkr@wherefirsttrue
+   \renewcommand{\item}{\ifvkr@wherefirst\vkr@wherefirstfalse где~\else\par\noindent\fi\ignorespaces}%
+   \ignorespaces}
+  {\par}
+
+%%% Подрисуночный текст (методичка, п. 14) %%%
+% \figtext{пояснение} --- пояснительные данные под рисунком шрифтом 12 пт, по ширине,
+% без абзацного отступа. Ставится ПЕРЕД \caption (название идёт после пояснений).
+% minipage --- «вставка-абзац» заданной ширины: внутри неё центрирование \centering
+% из окружения figure не действует, и текст выравнивается по ширине.
+\newcommand{\figtext}[1]{%
+  \par\smallskip
+  \begin{minipage}{\linewidth}%
+    \SingleSpacing\fontsize{12pt}{14pt}\selectfont\setlength{\parindent}{0pt}\noindent #1%
+  \end{minipage}\par\smallskip}
+
+%%% Рисунок на нескольких листах: «Лист 1», «Лист 2» (методичка, п. 14, рис. 4) %%%
+% Каждая часть --- отдельное окружение figure. В первой части обычный \caption, в
+% остальных перед \caption стоит \figcontinued (тот же номер рисунка), после \caption
+% каждой части --- \figsheet{номер листа}. \ContinuedFloat --- команда пакета caption:
+% не увеличивает счётчик рисунков. \KitDrop убирает лишнюю единицу из подсчёта рисунков
+% для аннотации (окружение figure считает каждую часть как рисунок).
+\newcommand{\KitDrop}[1]{%
+  \csxdef{kit@n#1@\CurrentDoc}{\number\numexpr\csuse{kit@n#1@\CurrentDoc}-1\relax}}
+\newcommand{\figcontinued}{\ContinuedFloat\KitDrop{fig}}
+\newcommand{\figsheet}[1]{\par\vskip\vkrIntvl{\centering Лист~#1\par}}
+
+%%% Длинная таблица с «Продолжение таблицы» (методичка, п. 15) %%%
+% longtable переносит таблицу на следующую страницу. \LongTableHead{название}{число
+% столбцов}{строка заголовка} печатает название над таблицей и заголовок столбцов, а
+% на следующих страницах --- «Продолжение таблицы N» и заголовок столбцов. Название
+% может содержать \label{...}. \endfirsthead и \endhead --- команды longtable:
+% «шапка первой страницы» и «шапка остальных страниц».
+\newcommand{\LongTableHead}[3]{%
+  \caption{#1}\\
+  \hline #3 \\ \hline
+  \endfirsthead
+  \multicolumn{#2}{@{}l}{Продолжение таблицы~\thetable}\\
+  \hline #3 \\ \hline
+  \endhead}
+% Название длинной таблицы --- слева на всю ширину текста (по умолчанию longtable
+% ограничивает подпись 4 дюймами). Длинные таблицы тоже считаются в аннотации.
+\AtBeginDocument{\setlength{\LTcapwidth}{\textwidth}}
+\AtBeginEnvironment{longtable}{\KitBump{tab}}
+
+%%% Альбомная страница (методичка, п. 21) %%%
+% \begin{landscapepage} ... \end{landscapepage} --- одна альбомная страница с широким
+% рисунком или таблицей. Пакет pdflscape поворачивает всю страницу, но колонтитулы
+% memoir при этом оставались в книжной ориентации (боком по краям). Поэтому на этой
+% странице стандартные колонтитулы отключены, а код документа сверху и номер страницы
+% снизу печатаются внутри повёрнутого текста. Содержимое должно уместиться на одной
+% странице (с учётом двух строк колонтитулов).
+\newenvironment{landscapepage}
+  {\begin{landscape}\thispagestyle{empty}%
+   \noindent\makebox[\linewidth]{\DocHeader}\par\vspace{0.5\vkrIntvl}}
+  {\par\vfill\noindent\makebox[\linewidth]{\rmfamily\thepage}\par\end{landscape}}
+
+
 %%%% ===== ТИТУЛЬНЫЕ ЛИСТЫ ===== %%%%
 \RequirePackage{vkr-titles}     % бывший common/titles.tex (sys/vkr-titles.sty)
 
