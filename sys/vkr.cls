@@ -253,7 +253,7 @@
                             % 1 --- сквозная нумерация по всей работе
 
 %% Оглавление %%
-\setcounter{pgnum}{1}       % 0 --- номера страниц никак не обозначены;
+\setcounter{pgnum}{0}       % шапка «Стр.» убрана (в образце её нет); 0 --- номера страниц никак не обозначены;
                             % 1 --- Стр. над номерами страниц (дважды
                             %       компилировать после изменения настройки)
 \settocdepth{subsection}    % до какого уровня подразделов выносить в оглавление
@@ -1482,8 +1482,13 @@
   \renewcommand{\thetable}{\thedapp.\arabic{table}}%
   \renewcommand{\theequation}{\thedapp.\arabic{equation}}%
   \addcontentsline{toc}{chapter}{Приложение~\thedapp\ -- #1}%
+  % «Приложение Б.1» --- справа вверху, название --- отдельной строкой по центру
+  % (методичка, стр. 59, п. 24)
+  \begin{flushright}
+  {\basegostsectionfont Приложение~\thedapp\par}
+  \end{flushright}%
   \begin{center}
-  {\basegostsectionfont Приложение~\thedapp\ #1\par}
+  {\basegostsectionfont #1\par}
   \end{center}%
 }
 
@@ -1694,6 +1699,10 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 % [Текст] --- так в списке у всех источников указан тип, как требует ГОСТ.
 \DeclareSourcemap{
     \maps{%
+        \map{% у электронных ресурсов (@online) без поля medium/media --- «[Электронный ресурс]»
+            \pertype{online}
+            \step[fieldset=media, fieldvalue=eresource]
+        }
         \map{
             \step[fieldset=media, fieldvalue=text]
         }
@@ -1702,10 +1711,38 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 
 %%% Типографика списка литературы %%%
 % Разделитель блоков записи: точка и тире (ГОСТ 7.0.5)
-\renewcommand*{\newblockpunct}{\addperiod\addnbspace\cyrdash\space\bibsentence}
+\renewcommand*{\newblockpunct}{\addperiod\addnbspace--\space\bibsentence}   % «--» даёт одно тире «–» (\cyrdash давал два подряд)
+% Сведения об электронной форме и дате обращения --- по ГОСТ Р 7.0.100 на русском
+% независимо от языка записи (иначе у langid=english печаталось «visited on», «[Text]»,
+% дата 09/15/2026). Английский язык в biblatex-gost представлен тремя вариантами.
+\newcommand*{\vkr@defstr}[1]{%
+  \DefineBibliographyStrings{#1}{%
+    urlseen = {дата обращения},
+    mediatext = {текст},
+    mediaeresource = {электронный ресурс}}}
+\vkr@defstr{english}
+\vkr@defstr{american}
+\vkr@defstr{british}
+% «(дата обращения: ДД.ММ.ГГГГ)» у всех записей (по умолчанию --- без двоеточия, а у русских --- «дата обр.»)
+\DefineBibliographyStrings{russian}{urlseen = {дата обращения}}
+\DeclareFieldFormat{urldate}{\mkbibparens{\bibstring{urlseen}\addcolon\space#1}}
 \DefineBibliographyStrings{english}{%
     pages = {p\adddot} % заглавность буквы по месту определяет сам biblatex
 }
+% дата обращения в виде ДД.ММ.ГГГГ (у английского по умолчанию ММ/ДД/ГГГГ)
+\newcommand*{\vkr@bibdate}{%
+  \protected\def\mkbibdateshort##1##2##3{%
+    \iffieldundef{##3}{}{\mkdayzeros{\thefield{##3}}\iffieldundef{##2}{}{.}}%
+    \iffieldundef{##2}{}{\mkmonthzeros{\thefield{##2}}\iffieldundef{##1}{}{.}}%
+    \iffieldbibstring{##1}{\bibstring{\thefield{##1}}}{\dateeraprintpre{##1}\mkyearzeros{\thefield{##1}}}}}
+\DefineBibliographyExtras{english}{\vkr@bibdate}
+\DefineBibliographyExtras{american}{\vkr@bibdate}
+\DefineBibliographyExtras{british}{\vkr@bibdate}
+% Адреса (URL) разрешено переносить в любом месте, и пробелы между словами не растягиваются
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\Urlmuskip=0mu plus 1mu
 % Диапазоны страниц и дат --- через одно тире «--» (даёт «–»; \cyrdash давал два подряд), почти без разрывов строки
 \DefineBibliographyExtras{russian}{%
   \protected\def\bibrangedash{%

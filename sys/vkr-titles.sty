@@ -107,7 +107,36 @@
     \setlength{\labelsep}{0.4em}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
     \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}\small}
   {\end{list}}
-\newcommand{\titleitem}[1]{\item\leavevmode\underline{\hbox to \linewidth{#1\hfill}}}
+% Пункт списка в задании (содержание, графический материал): текст на линиях во всю
+% ширину, длинный пункт переносится на следующую линию.
+% Содержание: \titlecontcnt --- сколько линий уже напечатано. Когда их набралось
+% \titlefrontlines, делается разрыв страницы (лицевая сторона листа заканчивается,
+% продолжение --- на обороте), \titlecontlines --- сколько линий всего (недостающие пустые).
+\newcount\titlecontcnt
+\newcount\titlefrontlines \titlefrontlines=12
+\newcount\titlecontlines  \titlecontlines=16
+\newif\iftitlebroken
+\newcommand{\titleitem}[1]{%
+  \iftitlebroken\else\ifnum\titlecontcnt<\titlefrontlines\else
+    \clearpage\thispagestyle{empty}\titlebrokentrue\fi\fi
+  \TitleLongLine{}{#1}%
+  \global\advance\titlecontcnt by\titlenlines
+}
+% Пустые линии до нужного числа
+\newcommand{\TitleContentsPad}{%
+  \@whilenum\titlecontcnt<\titlecontlines\do{\titleitem{}}%
+}
+% Перечень графического материала: 12 пронумерованных пунктов по две линии каждый
+% (текст заказчика заменяет начало; недостающие пункты остаются пустыми)
+\newcommand{\TitleGraphicsList}{%
+  \begingroup
+  \setcounter{titleitemnum}{0}%
+  \renewcommand{\titleitem}[1]{\stepcounter{titleitemnum}%
+    \TitleLongLine{\arabic{titleitemnum})}{##1}\TitleLongLine{}{}}%  % вторая линия пункта
+  \workGraphics
+  \@whilenum\value{titleitemnum}<12\do{\titleitem{}}%
+  \endgroup
+}
 
 %%% Даты на бланках (берутся из settings.tex) %%%
 % Если поле пустое ({}), вместо него рисуется прочерк: дату поставят от руки.
@@ -147,7 +176,16 @@
 % Для обложки ПЗ
 \newcommand{\TitleApprovalCover}{\TitleApprovalBox{Утверждаю}{\approvalDay}{\approvalMonth}{\approvalYear}}
 % Для задания на работу (своя дата)
-\newcommand{\TitleApprovalTask}{\TitleApprovalBox{Утверждаю}{\taskApprovalDay}{\taskApprovalMonth}{\taskApprovalYear}}
+% «Утверждаю» слева в одной строке с должностью заведующего справа, под каждым
+% своя линия с подписью, ниже --- дата (форма, методичка, стр. 61)
+\newcommand{\TitleApprovalTask}{%
+  \hfill\parbox{0.8\linewidth}{%
+    \parbox[t]{0.36\linewidth}{\centering Утверждаю\\\strut\\[-0.7ex]\rule{\linewidth}{0.4pt}\\[-0.8ex]{\scriptsize (подпись)}}%
+    \hfill
+    \parbox[t]{0.5\linewidth}{\centering\headPost\\\headFioShort\\[-0.7ex]\rule{\linewidth}{0.4pt}\\[-0.8ex]{\scriptsize (инициалы, фамилия)}}%
+    \par\smallskip
+    \hfill\TitleDate{\taskApprovalDay}{\taskApprovalMonth}{\taskApprovalYear}}\par
+}
 
 % Блок «Согласовано» (представитель предприятия): всё заполняется от руки
 \newcommand{\TitleAgreement}{%
@@ -315,9 +353,9 @@
   \TitleHeading
   \end{center}
   \TitleLine{Кафедра}{\departmentName}
-  \vfill
-  \hfill\TitleApprovalTask
-  \vfill
+  \medskip
+  \TitleApprovalTask
+  \medskip
   \begin{center}
   \textbf{ЗАДАНИЕ}
   \end{center}
@@ -337,21 +375,28 @@
   \noindent Срок представления готовой работы (проекта)~\TitleField{4cm}{дата, подпись студента}{\deadlineDate}\par
   \medskip
   \noindent Исходные данные для выполнения работы (проекта)\par
-  \TitleLongLine{}{\workInitialData}
-  % Оборот листа
-  \clearpage
-  \thispagestyle{empty}%
-  \noindent Содержание основной части пояснительной записки
-  \begin{titlelist}\workContents\end{titlelist}
+  \TitleLongLine{}{Задание, выданное научным руководителем кафедры <<ПОАС>>}  % постоянный текст формы
+  \TitleBlankLine
   \medskip
-  \noindent Перечень графического материала
-  \begin{titlenumlist}\workGraphics\end{titlenumlist}
+  % «Содержание...» начинается на лицевой стороне и продолжается на обороте (форма,
+  % методичка, стр. 61--62): строки с линиями идут подряд, а при \titlefrontlines строках
+  % (см. \titleitem) делается разрыв страницы; до \titlecontlines строк дополняются пустыми
+  \noindent Содержание основной части пояснительной записки\par
+  \global\titlecontcnt=0 \titlebrokenfalse
+  \workContents
+  \TitleContentsPad
+  % Оборот листа (если содержание короткое и разрыва ещё не было --- ставим его здесь)
+  \iftitlebroken\else\clearpage\thispagestyle{empty}\fi
+  \medskip
+  \begin{center}Перечень графического материала\end{center}
+  \TitleGraphicsList
   \vfill
   \noindent Руководитель работы (проекта)~\TitleField{4.5cm}{подпись и дата подписания}{}
   \hfill
   \TitleField{5cm}{инициалы и фамилия}{\supervisorFioShort}\par
   \medskip
   \noindent Консультанты по разделам:\par
+  \TitleConsultant
   \TitleConsultant
   % Двусторонний лист: при счётчике taskSheetPages = 1 считается одной страницей в
   % нумерации, при 2 (как в образце) --- двумя (переключатель в sys/dept.def)
