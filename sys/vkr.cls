@@ -1706,15 +1706,15 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 \DefineBibliographyStrings{english}{%
     pages = {p\adddot} % заглавность буквы по месту определяет сам biblatex
 }
-% Диапазоны страниц и дат --- через тире, почти без разрывов строки
+% Диапазоны страниц и дат --- через одно тире «--» (даёт «–»; \cyrdash давал два подряд), почти без разрывов строки
 \DefineBibliographyExtras{russian}{%
   \protected\def\bibrangedash{%
-    \cyrdash\penalty\value{abbrvpenalty}}%
+    --\penalty\value{abbrvpenalty}}%
   \protected\def\bibdaterangesep{\bibrangedash}%
 }
 \DefineBibliographyExtras{english}{%
   \protected\def\bibrangedash{%
-    \cyrdash\penalty\value{abbrvpenalty}}%
+    --\penalty\value{abbrvpenalty}}%
   \protected\def\bibdaterangesep{\bibrangedash}%
 }
 \setcounter{abbrvpenalty}{10000}   % не переносить числа, даты и диапазоны страниц
