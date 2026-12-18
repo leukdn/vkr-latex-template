@@ -879,7 +879,19 @@
 } % В обоих случаях вроде бы без переноса, как и надо (ГОСТ Р 7.0.11-2011, 5.3.5)
 
 %%% Оглавление %%%
-\renewcommand{\cftchapterdotsep}{\cftdotsep}                % отбивка точками до номера страницы начала главы/раздела
+% Рис. 12 методички: одноуровневый список, без отточий и пустых строк.
+\renewcommand{\cftchapterdotsep}{\cftnodots}
+\renewcommand{\cftsectiondotsep}{\cftnodots}
+\renewcommand{\cftsubsectiondotsep}{\cftnodots}
+\renewcommand{\cftsubsubsectiondotsep}{\cftnodots}
+\cftsetindents{chapter}{0pt}{1.2em}
+\cftsetindents{section}{0pt}{2em}
+\cftsetindents{subsection}{0pt}{2.8em}
+\cftsetindents{subsubsection}{0pt}{3.6em}
+\setlength{\cftbeforechapterskip}{0pt}
+\setlength{\cftbeforesectionskip}{0pt}
+\setlength{\cftbeforesubsectionskip}{0pt}
+\setlength{\cftbeforesubsubsectionskip}{0pt}
 
 %% Переносить слова в заголовке не допускается (ГОСТ Р 7.0.11-2011, 5.3.5). Заголовки в оглавлении должны точно повторять заголовки в тексте (ГОСТ Р 7.0.11-2011, 5.2.3). Прямого указания на запрет переносов в оглавлении нет, но по той же логике невнесения искажений в смысл, лучше в оглавлении не переносить:
 \setrmarg{2.55em plus1fil}                             %To have the (sectional) titles in the ToC, etc., typeset ragged right with no hyphenation
@@ -1411,7 +1423,7 @@
   \clearpage
   \immediate\write\@auxout{\string\newlabel{doc:#1:last}{{}{\the\numexpr\value{page}-1\relax}{}{}{}}}%
   % Итоги для аннотации: сколько рисунков, таблиц и приложений в документе
-  \KitWriteCount{#1}{fig}\KitWriteCount{#1}{tab}\KitWriteCount{#1}{app}%
+  \KitWriteCount{#1}{fig}\KitWriteCount{#1}{tab}\KitWriteCount{#1}{eq}\KitWriteCount{#1}{app}%
 }
 
 %%% Подсчёт рисунков, таблиц и приложений документа (для аннотации) %%%
@@ -1422,19 +1434,45 @@
 % \csxdef --- глобальное присваивание с раскрытием значения; \numexpr --- арифметика.
 % Считаются плавающие figure и table (в т.ч. со звёздочкой); longtable не считается.
 \newcommand{\KitInitCount}[1]{%
-  \csgdef{kit@nfig@#1}{0}\csgdef{kit@ntab@#1}{0}\csgdef{kit@napp@#1}{0}}
+  \csgdef{kit@nfig@#1}{0}\csgdef{kit@ntab@#1}{0}\csgdef{kit@neq@#1}{0}\csgdef{kit@napp@#1}{0}}
 \newcommand{\KitBump}[1]{%
   \csxdef{kit@n#1@\CurrentDoc}{\number\numexpr\csuse{kit@n#1@\CurrentDoc}+1\relax}}
 \AtBeginEnvironment{figure}{\KitBump{fig}}
 \AtBeginEnvironment{figure*}{\KitBump{fig}}
 \AtBeginEnvironment{table}{\KitBump{tab}}
 \AtBeginEnvironment{table*}{\KitBump{tab}}
+% Нумерованные формулы, включая отдельные строки align. Пробный проход
+% amsmath (измерение ширины) не является формулой в итоговом документе.
+\newcommand{\KitCountedRefstepcounter}[1]{%
+  \ifstrequal{#1}{equation}{\ifmeasuring@\else\KitBump{eq}\fi}{}%
+  \KitOriginalRefstepcounter{#1}}
+\AddToHook{begindocument/end}{%
+  \let\KitOriginalRefstepcounter\refstepcounter
+  \let\refstepcounter\KitCountedRefstepcounter}
 \newcommand{\DocCount}[2]{\ifcsname doc@#1@n#2\endcsname\csuse{doc@#1@n#2}\else0\fi}
+% Единственный рисунок или таблица основной части нумеруется просто «1»
+% (методичка, стр. 48, 51). В приложениях \dappendix задаёт свой префикс.
+\AtBeginDocument{%
+  \let\KitSectionFigure\thefigure
+  \let\KitSectionTable\thetable
+  \renewcommand{\thefigure}{%
+    \ifnum\DocCount{\CurrentDoc}{fig}=1\relax\arabic{figure}\else\KitSectionFigure\fi}%
+  \renewcommand{\thetable}{%
+    \ifnum\DocCount{\CurrentDoc}{tab}=1\relax\arabic{table}\else\KitSectionTable\fi}%
+}
 % Строка «страниц --- N, рисунков --- M, ...» для аннотации (нулевые пункты не выводятся)
 \newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~---~\DocCount{#1}{#2}\fi}
 \newcommand{\DocStats}[1]{%
-  страниц~---~\DocSheets{#1}%
-  \KitStatItem{#1}{fig}{рисунков}\KitStatItem{#1}{tab}{таблиц}\KitStatItem{#1}{app}{приложений}}
+  страниц~---~\KitStatsSheets{#1}%
+  \KitStatItem{#1}{fig}{рисунков}\KitStatItem{#1}{tab}{таблиц}\KitStatItem{#1}{eq}{формул}\KitStatItem{#1}{app}{приложений}}
+% Для объёма основной ПЗ используем конец перед первым приложением.
+% Число листов на титуле по-прежнему включает весь документ.
+\newcommand{\KitStatsSheets}[1]{%
+  \ifstrequal{#1}{pz}{%
+    \ifcsname r@doc:pz:bodylast\endcsname
+      \number\numexpr\getpagerefnumber{doc:pz:bodylast}-\getpagerefnumber{doc:pz:first}+1\relax
+    \else\DocSheets{#1}\fi
+  }{\DocSheets{#1}}}
 
 %%% Оглавление документа (так же, как в PZ/contents.tex) %%%
 \newcommand{\DocContents}{%
@@ -1508,6 +1546,8 @@
 % \thispagestyle{plain} --- колонтитул с кодом документа и номером страницы.
 \newcommand{\PZAppendixPage}[1]{%
   \clearpage
+  \KitBump{app}%
+  \phantomsection% отдельная цель ссылки для каждого листа-разделителя
   \addcontentsline{toc}{chapter}{Приложение~\DocLetter{#1}\ -- \KitAppTitle{#1}}%
   \thispagestyle{plain}%
   \vspace*{\stretch{1}}%
@@ -1534,6 +1574,8 @@
   }{}%
 }
 \newcommand{\PZAppendixList}{%
+  \clearpage
+  \immediate\write\@auxout{\string\newlabel{doc:pz:bodylast}{{}{\the\numexpr\value{page}-1\relax}{}{}{}}}%
   \expandafter\forcsvlist\expandafter\PZAppendixPage\expandafter{\kit@pzlist}%
 }
 
