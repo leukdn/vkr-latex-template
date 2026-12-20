@@ -1,0 +1,43 @@
+% Полная диаграмма (стр. 1), затем её содержательные части для двух листов.
+% Из корня: xelatex -output-directory=build images/example-document-process.tex
+% Для ПЗ нужен только готовый PDF, без shell-escape и внешних сервисов.
+\documentclass[tikz,multi,border=4bp]{standalone}
+\usepackage{fontspec}
+\IfFileExists{sys/fonts/times.ttf}{%
+  \setmainfont{times.ttf}[Path=sys/fonts/]
+}{\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Tinos}}}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\tikzset{every node/.style={font=\fontsize{14bp}{17bp}\selectfont},
+  stage/.style={draw,line width=.8bp,rectangle,minimum width=6.2cm,minimum height=.85cm,align=center},
+  decision/.style={draw,line width=.8bp,diamond,aspect=3,inner sep=2bp,align=center},
+  flow/.style={-{Stealth[length=2.5mm]},line width=.8bp},
+  note/.style={fill=white,inner sep=2bp}}
+\newcommand{\Preparation}{%
+  \node[stage] (data) at (0,0) {Заполнение данных};
+  \node[stage] (text) at (0,-1.45) {Написание текста};
+  \draw[flow] (data)--(text);
+}
+\newcommand{\Validation}[1]{%
+  \node[stage] (build) at (0,#1) {Сборка PDF};
+  \node[stage] (review) at (0,{#1-1.45}) {Проверка оформления};
+  \node[decision] (check) at (0,{#1-3.1}) {Есть замечания?};
+  \node[stage,minimum width=3.4cm] (fix) at (5.4,{#1-1.45}) {Исправление\\данных и текста};
+  \node[stage] (done) at (0,{#1-5}) {Готовый документ};
+  \draw[flow] (build)--(review);
+  \draw[flow] (review)--(check);
+  \draw[flow] (check)--node[note,right]{нет}(done);
+  \draw[flow] (check.east)-|node[note,near start,above]{да}(fix.south);
+  \draw[flow] (fix.north)|-(build.east);
+}
+\begin{document}
+\begin{tikzpicture}
+  \Preparation\Validation{-2.9}
+  \draw[flow] (text)--(build);
+\end{tikzpicture}
+\begin{tikzpicture}
+  \Preparation
+  \node[stage] (ready) at (0,-2.9) {Исходные файлы подготовлены};
+  \draw[flow] (text)--(ready);
+\end{tikzpicture}
+\begin{tikzpicture}\Validation{0}\end{tikzpicture}
+\end{document}

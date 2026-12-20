@@ -182,34 +182,36 @@ $t_0 = 5$ даёт результат $T = 35$ мин.
 \texttt{\textbackslash caption\{Название\}} и
 \texttt{\textbackslash label\{ключ\}}. Номер («Рисунок 3.1») ставится сам. На каждый
 рисунок нужна ссылка в тексте, \texttt{рисунке\textasciitilde\textbackslash ref\{ключ\}},
-рисунок размещается сразу после первого упоминания. В примере подключён учебный файл images/example-process.png.}
+рисунок размещается сразу после первого упоминания. Ниже подключён готовый PDF
+из папки images; исходник иллюстрации лежит рядом.}
 
-Общая схема работы программы показана на рисунке~\ref{fig:one}.
+Рабочее место для подготовки документа показано на рисунке~\ref{fig:one}:
+1 -- монитор, 2 -- клавиатура, 3 -- мышь.
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{images/example-process.png}
-  \caption{Общая схема работы программы}\label{fig:one}
+  \includegraphics[page=1,width=0.9\textwidth]{images/example-workplace.pdf}
+  \caption{Рабочее место для подготовки документа}\label{fig:one}
 \end{figure}
 
 \howto{два рисунка рядом -- два окружения \texttt{subfigure} внутри одного \texttt{figure},
 у каждого свой \texttt{\textbackslash caption} (получаются «а)» и «б)»), общее название
 ставится после них.}
 
-Сравнение двух вариантов приведено на рисунке~\ref{fig:two}.
+Отдельные элементы рабочего места приведены на рисунке~\ref{fig:two}.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}{0.45\textwidth}
     \centering
-    \fbox{\parbox[c][3cm][c]{5cm}{\centering Вариант 1}}
-    \caption{Первый вариант}\label{fig:sub1}
+    \includegraphics[page=2,width=\linewidth,height=3cm,keepaspectratio]{images/example-workplace.pdf}
+    \caption{Монитор}\label{fig:sub1}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.45\textwidth}
     \centering
-    \fbox{\parbox[c][3cm][c]{5cm}{\centering Вариант 2}}
-    \caption{Второй вариант}\label{fig:sub2}
+    \includegraphics[page=3,width=\linewidth,height=3cm,keepaspectratio]{images/example-workplace.pdf}
+    \caption{Клавиатура и мышь}\label{fig:sub2}
   \end{subfigure}
-  \caption{Сравнение двух вариантов}\label{fig:two}
+  \caption{Элементы рабочего места}\label{fig:two}
 \end{figure}
 Отдельно на части рисунка ссылаются так: рисунок~\ref{fig:sub1} и
 рисунок~\ref{fig:sub2}.
@@ -218,13 +220,22 @@ $t_0 = 5$ даёт результат $T = 35$ мин.
 между картинкой и \texttt{\textbackslash caption}: шрифт 12 пт, по ширине. Название
 рисунка идёт после пояснений.}
 
-Рисунок~\ref{fig:text} иллюстрирует подрисуночный текст.
+На рисунке~\ref{fig:text} сохранён пример схемы обработки данных с пояснениями.
 \begin{figure}[htbp]
   \centering
-  \fbox{\parbox[c][3cm][c]{8cm}{\centering Схема с пояснениями}}
-  \figtext{1~-- входные данные; 2~-- блок обработки; 3~-- результат. Поясняющие данные
-  печатаются шрифтом 12 пт и выравниваются по ширине страницы.}
-  \caption{Схема с подрисуночным текстом}\label{fig:text}
+  \includegraphics[width=\textwidth]{images/example-process.png}
+  \figtext{Слева направо: входные данные, блок обработки, результат.
+  Направление стрелок соответствует порядку обработки данных.}
+  \caption{Схема обработки данных}\label{fig:text}
+\end{figure}
+
+Подготовка документа показана на рисунке~\ref{fig:document-process}.
+После заполнения данных и написания текста выполняются сборка и проверка.
+При замечаниях исправляют исходные данные или текст и повторяют сборку.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[page=1,width=0.75\textwidth]{images/example-document-process.pdf}
+  \caption{Процесс подготовки документа}\label{fig:document-process}
 \end{figure}
 
 \howto{рисунок, который не помещается на одной странице, делят на части: каждая часть --
@@ -233,24 +244,29 @@ $t_0 = 5$ даёт результат $T = 35$ мин.
 \texttt{\textbackslash figcontinued} (номер не меняется). После каждой подписи --
 \texttt{\textbackslash figsheet\{номер листа\}}, печатается «Лист 1», «Лист 2».}
 
-Разделённый на два листа рисунок~\ref{fig:sheets} показан ниже.
+Для демонстрации многостраничного оформления та же диаграмма представлена
+частями на рисунке~\ref{fig:sheets}: подготовка исходных файлов и проверка результата.
 \begin{figure}[htbp]
   \centering
-  \fbox{\parbox[c][3cm][c]{8cm}{\centering Часть 1}}
-  \caption{Разделённый рисунок}\label{fig:sheets}
+  \includegraphics[page=2,width=0.65\textwidth]{images/example-document-process.pdf}
+  \caption{Этапы подготовки документа}\label{fig:sheets}
   \figsheet{1}
 \end{figure}
 \begin{figure}[htbp]
   \figcontinued
   \centering
-  \fbox{\parbox[c][3cm][c]{8cm}{\centering Часть 2}}
-  \caption{Разделённый рисунок}
+  \includegraphics[page=3,width=0.75\textwidth]{images/example-document-process.pdf}
+  \caption{Этапы подготовки документа}
   \figsheet{2}
 \end{figure}
 
+% Не разрываем короткую памятку между страницами с плавающими рисунками.
+\begin{samepage}
 \howto{рисунок в приложении нумеруется с буквой приложения. В приложениях технического
 задания (файл \texttt{tz.tex}) используйте то же окружение \texttt{figure}: получится
 «Рисунок Б.1.1». Пример -- в \texttt{tz.tex}, приложение Б.1.}
+\par % Завершаем абзац до выхода из samepage, чтобы запрет разрыва сработал.
+\end{samepage}
 
 \section{Таблицы}
 \howto{таблицу создаёт окружение \texttt{table}.\newline

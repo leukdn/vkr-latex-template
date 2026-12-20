@@ -1,0 +1,25 @@
+% Учебная UML-диаграмма вариантов использования для приложения Б.1 ТЗ.
+% Из корня: xelatex -output-directory=build images/example-usecase.tex
+\documentclass[tikz,border=4bp]{standalone}
+\usepackage{fontspec}
+\IfFileExists{sys/fonts/times.ttf}{%
+  \setmainfont{times.ttf}[Path=sys/fonts/]
+}{\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Tinos}}}
+\usetikzlibrary{shapes.geometric}
+\begin{document}
+\begin{tikzpicture}[every node/.style={font=\fontsize{14bp}{17bp}\selectfont},
+  usecase/.style={draw,ellipse,minimum width=6cm,minimum height=1.1cm,align=center},
+  line width=.8bp]
+  \draw (0,-2.4) rectangle (7,4.6);
+  \node at (3.5,4.2) {Система подготовки документа};
+  \node[usecase] (data) at (3.5,3.2) {Заполнить данные};
+  \node[usecase] (edit) at (3.5,1.65) {Редактировать текст};
+  \node[usecase] (build) at (3.5,.1) {Собрать PDF};
+  \node[usecase] (view) at (3.5,-1.45) {Проверить PDF};
+  \draw (-2.2,2) circle (.25);
+  \draw (-2.2,1.75)--(-2.2,.8)--(-2.65,.2)
+    (-2.2,.8)--(-1.75,.2) (-2.8,1.35)--(-1.6,1.35);
+  \node at (-2.2,-.25) {Студент};
+  \foreach \target in {data,edit,build,view} \draw (-1.6,1.35)--(\target.west);
+\end{tikzpicture}
+\end{document}
