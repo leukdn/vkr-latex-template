@@ -29,6 +29,7 @@
 \ProcessOptions\relax
 
 % Базовый класс memoir: А4, 14pt (ГОСТ Р 7.0.11-2011, 5.3.6)
+\RequirePackage{fix-cm}
 \LoadClass[a4paper,14pt,oneside,openany]{memoir}
 
 %%%% ===== НАСТРОЙКИ (бывший common/setup.tex) ===== %%%%
@@ -437,11 +438,16 @@
 }
 
 
+\RequirePackage{vkr-appendices}
+
 %%%% ===== ДАННЫЕ СТУДЕНТА И КАФЕДРЫ ===== %%%%
 % settings.tex и common.tex читаются как обычный пользовательский текст: символ @
 % в них не буква. Явное расширение .tex нужно, чтобы не спутать common.tex с папкой common/.
 % sys/dept.def (данные кафедры) идёт ПОСЛЕ них: его \providecommand не перетирают
 % значения, которые студент задал сам.
+% Отмечаем и прежнее ручное подключение пользовательского файла.
+\newif\ifvkr@userpackagesloaded
+\AddToHook{file/userpackages.tex/after}{\global\vkr@userpackagesloadedtrue}
 \makeatother
 \input{settings.tex}            % ДАННЫЕ СТУДЕНТА И СВОИ ПАКЕТЫ
 \input{common.tex}              % ОБЩИЕ ФРАЗЫ ДЛЯ ВСЕХ ДОКУМЕНТОВ
@@ -843,7 +849,6 @@
 %% И правит сразу и в таблицах (если со звёздочкой)
 %\DoubleSpacing*     % Двойной интервал
 \OnehalfSpacing*    % Полуторный интервал
-\setSpacing{1.42}   % Полуторный интервал, как в Word (шаг строк 24,4 пт, как в образцах ПЗ кафедры); без этой строки memoir даёт 1,25 (21 пт)
 
 %%% Макет страницы %%%
 % Поля по методичке кафедры (приложение А, п. 6, стр. 45): левое 3 см, правое 1,5 см, верхнее и нижнее 2 см
@@ -1826,3 +1831,12 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 % \DocInit (переименования разделов, справка в лог) нужно вызвать сразу после
 % \begin{document}; \AtBeginDocument делает это автоматически.
 \AtBeginDocument{\DocInit}
+
+\RequirePackage{vkr-fonts}
+
+\VKRInstallAppendices
+
+% Все системные пакеты уже загружены. Файл пользователя необязателен.
+\ifvkr@userpackagesloaded\else
+  \InputIfFileExists{userpackages.tex}{}{}
+\fi

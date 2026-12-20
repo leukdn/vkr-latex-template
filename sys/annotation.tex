@@ -1,0 +1,36 @@
+\documentclass[pz]{vkr}
+% Авторские русская и английская версии предоставляются отдельно.
+\InputIfFileExists{annotation-data.tex}{}{}
+\providecommand{\WorkTitleEN}{\fixme{Укажите английское название работы}}
+\providecommand{\WorkAbstractRU}{\fixme{Добавьте авторскую аннотацию ко всей работе на русском}}
+\providecommand{\WorkAbstractEN}{\fixme{Добавьте проверенную автором английскую аннотацию}}
+\providecommand{\WorkKeywordsEN}{\fixme{Укажите английские ключевые слова}}
+\InputIfFileExists{kit-input/statistics.tex}{}{%
+  \ClassError{vkr}{Kit statistics missing}{Build the complete PDF first}}
+\begin{document}
+\pagestyle{empty}
+\section*{Аннотация}
+\workTitle\par
+\WorkAbstractRU\par
+Основная техническая документация: пояснительная записка, техническое
+задание, руководство системного программиста.\par
+Объём комплекта в страницах — \KitPages.
+Число рисунков — \KitFigures, таблиц — \KitTables,
+нумерованных формул — \KitEquations.
+Всего приложений — \KitTotalAppendices, в том числе к ПЗ — \KitAppendices,
+внутри технических документов — \KitInternalAppendices.\par
+Ключевые слова: \keywords.
+\section*{Abstract}
+\begin{otherlanguage}{english}
+\WorkTitleEN\par
+\WorkAbstractEN\par
+Technical documentation: explanatory note, technical specification,
+system programmer's manual.\par
+The complete work contains \KitPages{} pages, \KitFigures{} figures,
+\KitTables{} tables and \KitEquations{} numbered equations.
+There are \KitTotalAppendices{} appendices in total, including
+\KitAppendices{} appendices to the explanatory note and
+\KitInternalAppendices{} appendices within the technical documents.\par
+Keywords: \WorkKeywordsEN.
+\end{otherlanguage}
+\end{document}

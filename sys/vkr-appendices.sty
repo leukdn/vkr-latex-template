@@ -1,0 +1,48 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vkr-appendices}[2026/12/18 Реестр и включение приложений]
+% Вызывать в settings.tex или в необязательном appendices.tex.
+% Аргументы: ключ, полное название, файл LaTeX с содержимым без преамбулы.
+\newcommand{\DeclarePZAppendix}[3]{%
+  \csgdef{kit@title@#1}{#2}%
+  \csgdef{kit@source@#1}{#3}}
+\newcommand{\VKRIncludeAppendix}[1]{%
+  \ifstrequal{#1}{tz}{\VKRIncludeDocument{tz}}{%
+    \ifstrequal{#1}{rsp}{\VKRIncludeDocument{rsp}}{%
+      \ifcsdef{kit@source@#1}{%
+        \begingroup
+        \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+        \renewcommand{\thefigure}{\DocLetter{#1}.\arabic{figure}}%
+        \renewcommand{\thetable}{\DocLetter{#1}.\arabic{table}}%
+        \renewcommand{\theequation}{\DocLetter{#1}.\arabic{equation}}%
+        \edef\vkr@source{\csuse{kit@source@#1}}%
+        \InputIfFileExists{\vkr@source}{}{%
+          \ClassError{vkr}{Appendix source missing: \vkr@source}{Check appendices.tex}}%
+        \endgroup
+      }{}}}}
+\newcommand{\VKRIncludeDocument}[1]{%
+  \ifdefined\VKRFullBuild
+    \IfFileExists{kit-input/#1.pdf}{%
+      \includepdf[pages=-,pagecommand={},fitpaper=true]{kit-input/#1.pdf}%
+    }{\ClassError{vkr}{Document PDF missing: #1}{Build the document first}}%
+  \fi}
+\newcommand{\VKRInstallAppendices}{%
+  \InputIfFileExists{appendices.tex}{}{}%
+  \pretocmd{\PZAppendixList}{\VKRSaveBodyCounts}{}{%
+    \ClassError{vkr}{Cannot install body statistics}{Check the class version}}%
+  \let\VKRDocCount\DocCount
+  \renewcommand{\DocCount}[2]{%
+    \ifcsname doc@##1@body##2\endcsname
+      \csuse{doc@##1@body##2}%
+    \else\VKRDocCount{##1}{##2}\fi}%
+  \let\VKROriginalAppendixPage\PZAppendixPage
+  \renewcommand{\PZAppendixPage}[1]{%
+    \VKROriginalAppendixPage{##1}\VKRIncludeAppendix{##1}}%
+  \ifdefined\VKRFullBuild
+    \ifcsdef{kit@pos@antiplagiat}{%
+      \IfFileExists{images/antiplagiat.pdf}{}{%
+        \ClassWarningNoLine{vkr}{VKR-MISSING-APP: antiplagiat}}}{}%
+  \fi}
+\newcommand{\VKRSaveBodyCounts}{%
+  \forcsvlist{\VKRSaveBodyCount}{fig,tab,eq}}
+\newcommand{\VKRSaveBodyCount}[1]{%
+  \immediate\write\@auxout{\string\csgdef{doc@pz@body#1}{\csuse{kit@n#1@pz}}}}

@@ -1,0 +1,63 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vkr-fonts}[2026/12/18 Размер текста и смешанный математический набор]
+% Кегль 14 bp. Базовый шаг и механизм интервала сохраняются от класса.
+% Индексы сохраняют уменьшенный математический кегль.
+\makeatletter
+\apptocmd{\normalsize}{\fontsize{14bp}{\f@baselineskip}\selectfont}{}{}
+\normalsize
+\DeclareMathSizes{14bp}{14bp}{10pt}{7pt}
+% Семейство, которое уже выбрал класс для основного текста.
+% Приоритет файлов и системных шрифтов задан единожды в vkr.cls.
+\DeclareSymbolFont{vkrRoman}{TU}{\rmdefault}{m}{n}
+\DeclareSymbolFont{vkrItalic}{TU}{\rmdefault}{m}{it}
+\ifdefstring{\vkr@font}{files}{}{%
+  \ifdefstring{\vkr@font}{system}{}{%
+    \PackageWarningNoLine{vkr-fonts}{Times New Roman absent. Using main text fallback for math letters and digits}}}
+\newcommand\vkrRange[3]{\count@=#1\relax
+  \loop\Umathcode\count@=7 #3 \count@\relax
+  \ifnum\count@<#2\advance\count@ by 1\repeat}
+\vkrRange{48}{57}{\symvkrRoman}
+\vkrRange{65}{90}{\symvkrItalic}
+\vkrRange{97}{122}{\symvkrItalic}
+\makeatother
+\Umathchardef\alpha=0 \symvkrRoman 945\relax
+\Umathchardef\beta=0 \symvkrRoman 946\relax
+\Umathchardef\gamma=0 \symvkrRoman 947\relax
+\Umathchardef\delta=0 \symvkrRoman 948\relax
+\Umathchardef\epsilon=0 \symvkrRoman 949\relax
+\Umathchardef\zeta=0 \symvkrRoman 950\relax
+\Umathchardef\eta=0 \symvkrRoman 951\relax
+\Umathchardef\theta=0 \symvkrRoman 952\relax
+\Umathchardef\iota=0 \symvkrRoman 953\relax
+\Umathchardef\kappa=0 \symvkrRoman 954\relax
+\Umathchardef\lambda=0 \symvkrRoman 955\relax
+\Umathchardef\mu=0 \symvkrRoman 956\relax
+\Umathchardef\nu=0 \symvkrRoman 957\relax
+\Umathchardef\xi=0 \symvkrRoman 958\relax
+\Umathchardef\omicron=0 \symvkrRoman 959\relax
+\Umathchardef\pi=0 \symvkrRoman 960\relax
+\Umathchardef\rho=0 \symvkrRoman 961\relax
+\Umathchardef\varsigma=0 \symvkrRoman 962\relax
+\Umathchardef\sigma=0 \symvkrRoman 963\relax
+\Umathchardef\tau=0 \symvkrRoman 964\relax
+\Umathchardef\upsilon=0 \symvkrRoman 965\relax
+\Umathchardef\phi=0 \symvkrRoman 981\relax
+\Umathchardef\chi=0 \symvkrRoman 967\relax
+\Umathchardef\psi=0 \symvkrRoman 968\relax
+\Umathchardef\omega=0 \symvkrRoman 969\relax
+\Umathchardef\Gamma=0 \symvkrRoman 915\relax
+\Umathchardef\Delta=0 \symvkrRoman 916\relax
+\Umathchardef\Theta=0 \symvkrRoman 920\relax
+\Umathchardef\Lambda=0 \symvkrRoman 923\relax
+\Umathchardef\Xi=0 \symvkrRoman 926\relax
+\Umathchardef\Pi=0 \symvkrRoman 928\relax
+\Umathchardef\Sigma=0 \symvkrRoman 931\relax
+\Umathchardef\Upsilon=0 \symvkrRoman 933\relax
+\Umathchardef\Phi=0 \symvkrRoman 934\relax
+\Umathchardef\Psi=0 \symvkrRoman 936\relax
+\Umathchardef\Omega=0 \symvkrRoman 937\relax
+\Umathchardef\varepsilon=0 \symvkrRoman 1013\relax
+\Umathchardef\vartheta=0 \symvkrRoman 977\relax
+\Umathchardef\varpi=0 \symvkrRoman 982\relax
+\Umathchardef\varrho=0 \symvkrRoman 1009\relax
+\Umathchardef\varphi=0 \symvkrRoman 966\relax
