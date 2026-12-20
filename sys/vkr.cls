@@ -257,8 +257,8 @@
 \setcounter{pgnum}{0}       % шапка «Стр.» убрана (в образце её нет); 0 --- номера страниц никак не обозначены;
                             % 1 --- Стр. над номерами страниц (дважды
                             %       компилировать после изменения настройки)
-\settocdepth{subsection}    % до какого уровня подразделов выносить в оглавление
-\setsecnumdepth{subsubsection} % до какого уровня нумеровать (1.1.1.1 --- четвёртый уровень, методичка п. 13); в содержание выносятся только три уровня (\settocdepth выше)
+\settocdepth{subsubsection}    % до какого уровня подразделов выносить в оглавление
+\setsecnumdepth{subsubsection} % до какого уровня нумеровать (1.1.1.1 --- четвёртый уровень, методичка п. 13); в содержание выносятся все именованные уровни
 
 
 %% Текст и форматирование заголовков %%
@@ -623,7 +623,7 @@
 %%% Подписи подрисунков %%%
 \DeclareCaptionSubType{figure}
 \renewcommand\thesubfigure{\asbuk{subfigure}} % нумерация подрисунков
-\DeclareCaptionFont{norm}{\fontsize{14pt}{16pt}\selectfont}
+\DeclareCaptionFont{norm}{\fontsize{14bp}{\f@baselineskip}\selectfont}
 \newcommand{\subfigureskip}{0.pt}
 
 \captionsetup[subfloat]{
@@ -958,7 +958,7 @@
 % \hyphenpenalty и \exhyphenpenalty = 10000 запрещают переносы слов (методичка п. 12); \raggedright
 % (выравнивание по левому краю) включается, если headingalign=1, чтобы без переносов
 % не растягивались пробелы.
-\newcommand{\basegostsectionfont}{\fontsize{14pt}{16pt}\selectfont\hyphenpenalty=10000 \exhyphenpenalty=10000 \ifnumequal{\value{headingalign}}{1}{\raggedright}{}}  % заголовки обычным (не жирным) шрифтом, как в образце ПЗ кафедры
+\newcommand{\basegostsectionfont}{\fontsize{14bp}{\f@baselineskip}\selectfont\hyphenpenalty=10000 \exhyphenpenalty=10000 \ifnumequal{\value{headingalign}}{1}{\raggedright}{}}  % заголовки обычным (не жирным) шрифтом, как в образце ПЗ кафедры
 
 \makechapterstyle{thesisgost}{%
     \chapterstyle{default}
@@ -1007,7 +1007,7 @@
 % Интервалы у заголовков по методичке (стр. 46, п. 12) и образцу ПЗ кафедры:
 % два интервала до заголовка и два после него (до текста), а между заголовком
 % раздела и сразу идущим за ним подзаголовком --- один интервал.
-% «Интервал» --- одна строка текста при полуторном интервале и шрифте 14 пт (24,4 пт).
+% «Интервал» --- шаг обычного текста при принятом штатном OnehalfSpacing*.
 % Отбивку ДО подзаголовка делает \vkrHeadGap (ниже), а «до»-интервалы memoir обнулены:
 %  - после текста \vkrHeadGap добавляет 2 интервала;
 %  - сразу после другого заголовка (раздела) он вычитает один интервал из «после»-интервала
@@ -1207,7 +1207,7 @@
 \lstset{ %
 %    language=R,                     %  Язык указать здесь, если во всех листингах преимущественно один язык, в результате часть настроек может пойти только для этого языка
     numbers=left,                   % where to put the line-numbers
-    numberstyle=\fontsize{12pt}{14pt}\selectfont\color{Gray},  % the style that is used for the line-numbers
+    numberstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\rmfamily\color{Gray},  % the style that is used for the line-numbers
     firstnumber=1,                  % в этой и следующей строках задаётся поведение нумерации 5, 10, 15...
     stepnumber=5,                   % the step between two line-numbers. If it's 1, each line will be numbered
     numbersep=5pt,                  % how far the line-numbers are from the code
@@ -1223,7 +1223,7 @@
     breakatwhitespace=false,        % sets if automatic breaks should only happen at whitespace
 %    title=\lstname,                 % show the filename of files included with \lstinputlisting;
     % also try caption instead of title
-    basicstyle=\fontsize{12pt}{14pt}\selectfont\ttfamily,% the size of the fonts that are used for the code
+    basicstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\rmfamily,% the size of the fonts that are used for the code
 %    keywordstyle=\color{blue},      % keyword style
     commentstyle=\color{ForestGreen}\emph,% comment style
     stringstyle=\color{Mahogany},   % string literal style
@@ -1466,9 +1466,9 @@
     \ifnum\DocCount{\CurrentDoc}{tab}=1\relax\arabic{table}\else\KitSectionTable\fi}%
 }
 % Строка «страниц --- N, рисунков --- M, ...» для аннотации (нулевые пункты не выводятся)
-\newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~---~\DocCount{#1}{#2}\fi}
+\newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~--~\DocCount{#1}{#2}\fi}
 \newcommand{\DocStats}[1]{%
-  страниц~---~\KitStatsSheets{#1}%
+  страниц~--~\KitStatsSheets{#1}%
   \KitStatItem{#1}{fig}{рисунков}\KitStatItem{#1}{tab}{таблиц}\KitStatItem{#1}{eq}{формул}\KitStatItem{#1}{app}{приложений}}
 % Для объёма основной ПЗ используем конец перед первым приложением.
 % Число листов на титуле по-прежнему включает весь документ.
@@ -1527,12 +1527,11 @@
   \addcontentsline{toc}{chapter}{Приложение~\thedapp\ -- #1}%
   % «Приложение Б.1» --- справа вверху, название --- отдельной строкой по центру
   % (методичка, стр. 59, п. 24)
-  \begin{flushright}
-  {\basegostsectionfont Приложение~\thedapp\par}
-  \end{flushright}%
-  \begin{center}
-  {\basegostsectionfont #1\par}
-  \end{center}%
+  {\basegostsectionfont\raggedleft Приложение~\thedapp\par}%
+  \nobreak\vskip\vkrIntvl
+  {\basegostsectionfont\centering #1\par}%
+  \nobreak\vskip2\vkrIntvl
+  \@afterindenttrue\@afterheading% запрещаем отрыв заголовка от текста
 }
 
 %%% Приложения ПЗ по списку \PZAppendices: \PZAppendixList %%%
@@ -1608,7 +1607,7 @@
 \newcommand{\figtext}[1]{%
   \par\smallskip
   \begin{minipage}{\linewidth}%
-    \SingleSpacing\fontsize{12pt}{14pt}\selectfont\setlength{\parindent}{0pt}\noindent #1%
+    \SingleSpacing\fontsize{12bp}{14pt}\selectfont\setlength{\parindent}{0pt}\noindent #1%
   \end{minipage}\par\smallskip}
 
 %%% Рисунок на нескольких листах: «Лист 1», «Лист 2» (методичка, п. 14, рис. 4) %%%
@@ -1806,18 +1805,17 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 \setcounter{lownamepenalty}{10000}
 
 %%% Подсчёт источников и вывод списка %%%
-% citenum --- число источников в списке (для аннотации и введения). Окружение
-% counter ничего не печатает, только считает записи.
+% citenum --- число фактически выведенных источников. Повторный невидимый
+% printbibliography создавал пустую страницу на границе заполненного листа.
 \newtotcounter{citenum}
-\defbibenvironment{counter}
-    {\setcounter{citenum}{0}\renewcommand{\blx@driver}[1]{}} % начало: подавляет вывод текста
-    {} % конец
-    {\stepcounter{citenum}} % на каждую запись: прибавить единицу
-\defbibheading{nobibheading}{} % пустой заголовок для невидимого подсчёта
+\newbool{vkr@countbib}
+\AtEveryBibitem{\ifbool{vkr@countbib}{\stepcounter{citenum}}{}}
 % \insertbibliofull --- напечатать список литературы (вызывается в pz.tex)
 \newcommand*{\insertbibliofull}{%
+    \setcounter{citenum}{0}%
+    \booltrue{vkr@countbib}%
     \printbibliography[title=\bibtitlefull]%
-    \printbibliography[heading=nobibheading,env=counter]%
+    \boolfalse{vkr@countbib}%
 }
 
 % Вывести информацию о выбранных опциях в лог сборки
@@ -1833,6 +1831,15 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 \AtBeginDocument{\DocInit}
 
 \RequirePackage{vkr-fonts}
+% mem14.clo при normalsize восстанавливает свои отбивки формул.
+% Повторно назначаем установленный интервал после каждого normalsize.
+\apptocmd{\normalsize}{%
+  \setlength{\abovedisplayskip}{\vkrIntvl}%
+  \setlength{\belowdisplayskip}{\vkrIntvl}%
+  \setlength{\abovedisplayshortskip}{\vkrIntvl}%
+  \setlength{\belowdisplayshortskip}{\vkrIntvl}%
+}{}{\ClassError{vkr}{Cannot preserve display spacing}{Check normalsize}}
+
 
 \VKRInstallAppendices
 

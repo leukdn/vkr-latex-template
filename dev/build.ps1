@@ -8,7 +8,7 @@ param(
     [string]$Main   = "pz.tex",
     [ValidateSet("xelatex", "lualatex", "pdflatex")]
     [string]$Engine = "xelatex",
-    [string]$Image  = "texlive/texlive:latest",   # позже заменить на конкретную версию, чтобы зафиксировать TeX Live
+    [string]$Image  = "prokudintema/texlive:TL2026", # проверенная среда сборки
     [switch]$Clean
 )
 
@@ -23,7 +23,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 function Invoke-Latexmk([string]$LatexmkArgs) {
-    cmd /c "docker run --rm -v ""${PWD}:/workdir"" -w /workdir $Image latexmk -outdir=build $LatexmkArgs 2>&1"
+    cmd /c "docker run --rm --pull=never --tmpfs /tmp:exec -v ""${PWD}:/workdir"" -w /workdir $Image latexmk -outdir=build $LatexmkArgs 2>&1"
 }
 
 if ($Clean) {

@@ -22,7 +22,7 @@
 \newcommand{\VKRIncludeDocument}[1]{%
   \ifdefined\VKRFullBuild
     \IfFileExists{kit-input/#1.pdf}{%
-      \includepdf[pages=-,pagecommand={},fitpaper=true]{kit-input/#1.pdf}%
+      \includepdf[pages=-,pagecommand={\thispagestyle{empty}},fitpaper=true]{kit-input/#1.pdf}%
     }{\ClassError{vkr}{Document PDF missing: #1}{Build the document first}}%
   \fi}
 \newcommand{\VKRInstallAppendices}{%
