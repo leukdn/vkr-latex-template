@@ -1,0 +1,18 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vkr-spacing}[2026/12/21 Полуторный интервал Times New Roman 14bp]
+% hhea настоящего Times New Roman: unitsPerEm=2048,
+% ascender=1825, descender=-443, lineGap=87. Высота строки: 2355/2048 em.
+% Полуторный шаг при 14bp: 1.5 * 14 * 2355/2048 = 24.14794921875bp.
+% Контрольный PDF Microsoft Word (TNR 14, 1.5 строки): средний шаг 24.16--24.17bp.
+% mem14.clo сохраняет базовый шаг 17.5pt TeX. Поэтому множитель memoir равен
+% 24.14794921875 / (17.5 * 72/72.27) = 1.385057373046875.
+% Это поправка только полуторного режима 14pt; локальный SingleSpacing не меняется.
+\makeatletter
+\let\vkr@original@OnehalfSpacing\@OnehalfSpacing
+\renewcommand*\@OnehalfSpacing{%
+  \ifnum\@ptsize=4\relax
+    \setSpacing{1.385057373046875}%
+  \else
+    \vkr@original@OnehalfSpacing
+  \fi}
+\makeatother
