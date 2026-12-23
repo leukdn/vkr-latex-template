@@ -3,10 +3,10 @@
 %%%% Использование:  \documentclass[tz]{vkr}                               %%%%
 %%%% Опция --- какой документ комплекта собирается: pz, tz, rsp %%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Класс (.cls) --- это «шаблон документа»: он подключает пакеты, задаёт оформление
+% Класс (.cls) --- это <<шаблон документа>>: он подключает пакеты, задаёт оформление
 % и команды. Благодаря ему каждый документ начинается одной строкой \documentclass.
 % Здесь собрано всё содержимое прежних файлов common/ (кроме данных студента и
-% титульных листов: они подключаются отдельно). Разделы помечены строками «=====».
+% титульных листов: они подключаются отдельно). Разделы помечены строками <<=====>>.
 % Отдельные файлы: vkr-titles.sty (титулы), vkr-names.def (названия разделов).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{vkr}[2026/10/27 Шаблон ВКР кафедры ПОАС ВолгГТУ]
@@ -34,10 +34,10 @@
 
 %%%% ===== НАСТРОЙКИ (бывший common/setup.tex) ===== %%%%
 
-% Выбор шрифта (Times New Roman и запасные) --- в разделе «ШРИФТЫ» ниже.
-% Библиография --- в разделе «БИБЛИОГРАФИЯ» (BibLaTeX + Biber).
+% Выбор шрифта (Times New Roman и запасные) --- в разделе <<ШРИФТЫ>> ниже.
+% Библиография --- в разделе <<БИБЛИОГРАФИЯ>> (BibLaTeX + Biber).
 
-% Переключатели «Листов» (taskSheetPages, luinsheets) теперь в sys/dept.def.
+% Переключатели <<Листов>> (taskSheetPages, luinsheets) теперь в sys/dept.def.
 
 
 %%%% ===== ПАКЕТЫ (бывший common/packages.tex) ===== %%%%
@@ -250,11 +250,11 @@
                             %       без номера раздела);
                             % 1 --- сквозная нумерация по всей диссертации
 % Нумерация таблиц
-\setcounter{contnumtab}{0}  % 0 --- пораздельно: «Таблица 3.1» (как в образце ВКР);
+\setcounter{contnumtab}{0}  % 0 --- пораздельно: <<Таблица 3.1>> (как в образце ВКР);
                             % 1 --- сквозная нумерация по всей работе
 
 %% Оглавление %%
-\setcounter{pgnum}{0}       % шапка «Стр.» убрана (в образце её нет); 0 --- номера страниц никак не обозначены;
+\setcounter{pgnum}{0}       % шапка <<Стр.>> убрана (в образце её нет); 0 --- номера страниц никак не обозначены;
                             % 1 --- Стр. над номерами страниц (дважды
                             %       компилировать после изменения настройки)
 \settocdepth{subsubsection}    % до какого уровня подразделов выносить в оглавление
@@ -263,10 +263,10 @@
 
 %% Текст и форматирование заголовков %%
 \setcounter{chapstyle}{0}     % 0 --- разделы только под номером (методичка: слово
-                              %       «Глава» или «Раздел» в заголовках не пишется);
+                              %       <<Глава>> или <<Раздел>> в заголовках не пишется);
                               % 1 --- разделы с названием "Глава" перед номером
 \setcounter{headingdelim}{0}  % 0 --- номер отделен пропуском в 1em или \quad
-                              %       (как в образце ВКР: «1 Название»);
+                              %       (как в образце ВКР: <<1 Название>>);
                               % 1 --- номера разделов и приложений отделены
                               %       точкой с пробелом, подразделы пропуском
                               %       без точки;
@@ -300,7 +300,7 @@
 \newcommand{\tabsinglecenter}{false}
 
 % Выравнивание подписи таблиц:
-% justified   --- выравнивать как обычный текст («по ширине»)
+% justified   --- выравнивать как обычный текст (<<по ширине>>)
 % centering   --- выравнивать по центру
 % centerlast  --- выравнивать по центру только последнюю строку
 % centerfirst --- выравнивать по центру только первую строку (не рекомендуется)
@@ -308,8 +308,8 @@
 % raggedright --- выравнивать по левому краю
 \newcommand{\tabjust}{justified}
 
-% Разделитель записи «Таблица #» и названия таблицы
-\newcommand{\tablabelsep}{~--\ }   % «--» даёт одно короткое тире «–» (как в методичке и образце); \cyrdash давал два подряд
+% Разделитель записи <<Таблица #>> и названия таблицы
+\newcommand{\tablabelsep}{~--\ }   % Двойной дефис печатает en dash; \cyrdash давал два тире подряд.
 
 %%% Настройки форматирования таблицы `split`
 
@@ -326,8 +326,8 @@
 \newcommand{\splitformattext}{\raggedright}
 
 %% Подпись рисунков %%
-%Разделитель записи «Рисунок #» и названия рисунка
-\newcommand{\figlabelsep}{~--\ }  % (ГОСТ 2.105, 4.3.1); одно короткое тире «–», как в методичке
+%Разделитель записи <<Рисунок #>> и названия рисунка
+\newcommand{\figlabelsep}{~--\ }  % (ГОСТ 2.105, 4.3.1); одно короткое тире <<-->>, как в методичке
                                         % "--- здесь не работает
 
 %%% Цвета гиперссылок %%%
@@ -431,7 +431,7 @@
 %%% Буква приложения для документа #1 с учётом состава комплекта %%%
 %  - документ есть в списке \PZAppendices --- буква по порядку в списке;
 %  - иначе (например, документ собирается отдельно) --- А.
-% \ifcsname ... \endcsname --- «существует ли команда с таким именем»: раскрываемая
+% \ifcsname ... \endcsname --- <<существует ли команда с таким именем>>: раскрываемая
 % проверка, поэтому \DocLetter можно использовать в \typeout и в номерах рисунков.
 \newcommand{\DocLetter}[1]{%
   \ifcsname kit@pos@#1\endcsname\KitLetter{\csname kit@pos@#1\endcsname}\else А\fi
@@ -456,7 +456,7 @@
 
 % Название направления берётся из таблицы направлений (sys/dept.def) по коду
 % \directionCode из settings.tex; если кода в таблице нет, выводится красная
-% пометка. \ifcsname --- «существует ли команда с таким именем».
+% пометка. \ifcsname --- <<существует ли команда с таким именем>>.
 \newcommand{\directionName}{%
   \ifcsname dir@\directionCode @name\endcsname
     \csuse{dir@\directionCode @name}%
@@ -477,7 +477,7 @@
 %   tempora --- Tempora (входит в TeX Live), по виду близка к Times, но ширина
 %               букв другая;
 %   cmu     --- Computer Modern Unicode: последний вариант, всегда есть в TeX Live.
-% Какой шрифт выбран, пишется в .log строкой «Шрифт ВКР: ...».
+% Какой шрифт выбран, пишется в .log строкой <<Шрифт ВКР: ...>>.
 % \IfFileExists{файл}{да}{нет} проверяет, есть ли файл (путь от корня проекта).
 % \IfFontExistsTF{название}{да}{нет} (пакет fontspec) проверяет, найден ли шрифт.
 \ifxetexorluatex
@@ -561,7 +561,7 @@
 % Режим чистовика задаётся в settings.tex: \newcommand{\finalMode}{true} (по умолчанию
 % false, см. sys/dept.def). Когда он включён, \fixme не красит текст, а останавливает
 % сборку ошибкой: в итоговой работе заглушек быть не должно.
-% \DeclareRobustCommand --- «устойчивая» команда: не ломается внутри \MakeUppercase
+% \DeclareRobustCommand --- <<устойчивая>> команда: не ломается внутри \MakeUppercase
 % (http://tex.stackexchange.com/a/187930) и других местах, где текст раскрывается.
 % \detokenize --- превращает текст заглушки в обычные символы, чтобы его можно было
 % безопасно вставить в сообщение об ошибке. \ClassError{класс}{сообщение}{подсказка} ---
@@ -576,8 +576,8 @@
   }%
 }
 \DeclareRobustCommand{\fixme}[1]{\vkr@fixme{#1}}
-% \howto{текст} --- памятка «как это сделать» в примере pz.tex: синий курсив с
-% приставкой «Как это сделать:». Как и \fixme, в режиме чистовика останавливает сборку
+% \howto{текст} --- краткое пояснение к учебному примеру, выделенное синим курсивом.
+% Как и \fixme, в режиме чистовика останавливает сборку
 % ошибкой: перед сдачей все памятки нужно удалить вместе с примерами.
 % (в тексте памятки нельзя писать \verb; команды печатаются через \texttt{\textbackslash имя}).
 \newcommand{\howto}[1]{%
@@ -585,7 +585,7 @@
     \ClassError{vkr}{Осталась памятка \string\howto: \detokenize{#1}}%
       {Режим чистовика (\string\finalMode=true в settings.tex): удалите пример и памятку или поставьте false.}%
   }{}%
-  \begingroup\itshape\textcolor{blue}{Как это сделать: #1}\endgroup}
+  \begingroup\itshape\textcolor{blue}{#1}\endgroup}
 \AtBeginDocument{%
     \setlength{\parindent}{1.25cm}                  % Абзацный отступ 1,25 см (методичка, приложение А, п. 7, стр. 45)
 }
@@ -770,7 +770,7 @@
 \AddEnumerateCounter{\asbuk}{\russian@alph}{щ}      % Управляем списками/перечислениями через пакет enumitem, а он 'не знает' про asbuk, потому 'учим' его
 %\renewcommand{\theenumi}{\asbuk{enumi}} %первый уровень нумерации
 %\renewcommand{\labelenumi}{\theenumi)} %первый уровень нумерации
-\renewcommand{\labelenumi}{\theenumi)} % первый уровень: «1)» (методичка п. 17: «1)», «а)»)
+\renewcommand{\labelenumi}{\theenumi)} % первый уровень: <<1)>> (методичка п. 17: <<1)>>, <<а)>>)
 \renewcommand{\theenumii}{\asbuk{enumii}} %второй уровень нумерации
 \renewcommand{\labelenumii}{\theenumii)} %второй уровень нумерации
 \renewcommand{\theenumiii}{\arabic{enumiii}} %третий уровень нумерации
@@ -951,7 +951,7 @@
 %%% Оформление заголовков глав, разделов, подразделов %%%
 %% Работа должна быть выполнена ... размером шрифта 12-14 пунктов (ГОСТ Р 7.0.11-2011, 5.3.8). То есть не должно быть надписей шрифтом более 14. Так и поставим.
 %% Эти установки будут давать одинаковый результат независимо от выбора базовым шрифтом 12 пт или 14 пт
-% «Интервал» (\vkrIntvl) --- высота одной строки текста (шаг строк с учётом межстрочного
+% <<Интервал>> (\vkrIntvl) --- высота одной строки текста (шаг строк с учётом межстрочного
 % интервала). В нём измеряются отбивки у заголовков (см. ниже). Точное значение
 % берётся в начале документа, когда известны шрифт и межстрочный интервал.
 \newlength{\vkrIntvl}
@@ -1008,12 +1008,12 @@
 % Интервалы у заголовков по методичке (стр. 46, п. 12) и образцу ПЗ кафедры:
 % два интервала до заголовка и два после него (до текста), а между заголовком
 % раздела и сразу идущим за ним подзаголовком --- один интервал.
-% «Интервал» --- шаг обычного текста при принятом штатном OnehalfSpacing*.
-% Отбивку ДО подзаголовка делает \vkrHeadGap (ниже), а «до»-интервалы memoir обнулены:
+% <<Интервал>> --- шаг обычного текста при принятом штатном OnehalfSpacing*.
+% Отбивку ДО подзаголовка делает \vkrHeadGap (ниже), а <<до>>-интервалы memoir обнулены:
 %  - после текста \vkrHeadGap добавляет 2 интервала;
-%  - сразу после другого заголовка (раздела) он вычитает один интервал из «после»-интервала
+%  - сразу после другого заголовка (раздела) он вычитает один интервал из <<после>>-интервала
 %    раздела, и между ними остаётся один интервал.
-% Признак «только что был заголовок» --- флаг \ifvkr@ah: его включает \@afterheading
+% Признак <<только что был заголовок>> --- флаг \ifvkr@ah: его включает \@afterheading
 % (команда LaTeX после любого заголовка), выключает начало любого абзаца (хук para/begin).
 % \lastskip для этого не годится: заголовок к этому моменту уже ушёл на страницу.
 \setbeforesecskip{0pt}
@@ -1057,7 +1057,7 @@
 \pretocmd{\subsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsection}}
 \pretocmd{\subsubsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsubsection}}
 % Новая глава не начинается с новой страницы (методичка, приложение А, п. 10, стр. 45:
-% «Каждая новая глава не начинается с новой страницы»). \clearforchapter --- команда
+% <<Каждая новая глава не начинается с новой страницы>>). \clearforchapter --- команда
 % memoir, которая перед \chapter ставит конец страницы; делаем её пустой.
 % Переключатель \chapterNewPage задан в sys/dept.def (false/true), решение принимаем
 % в начале документа, когда настройки уже прочитаны. \ifdefstring --- сравнение макроса со строкой.
@@ -1114,7 +1114,89 @@
 \box0
 }
 
-%решаем проблему с кириллицей в комментариях (в pdflatex) https://tex.stackexchange.com/a/103712
+% В Unicode-движках кириллица передаётся listings по кодам Unicode, без перекодировки.
+% Программные знаки печатаются без типографских замен и увеличения звёздочки.
+% Записи ^^^^hhhh -- символы лексера listings, а не команды оформления текста.
+\ifxetexorluatex
+% Только отображение знаков: лексер по-прежнему распознаёт /* ... */ и --.
+\lst@AddToHook{Init}{%
+    \def\textasteriskcentered{\char42\relax}%
+    \def\textminus{\char45\relax}%
+}
+\lstset{extendedchars=true,keepspaces=true,literate=
+    {^^^^00ab}{{\char"00AB}}1
+    {^^^^00bb}{{\char"00BB}}1
+    {^^^^2013}{{\char"2013}}1
+    {^^^^2014}{{\char"2014}}1
+    {А}{{\char"0410}}1
+    {Б}{{\char"0411}}1
+    {В}{{\char"0412}}1
+    {Г}{{\char"0413}}1
+    {Д}{{\char"0414}}1
+    {Е}{{\char"0415}}1
+    {Ж}{{\char"0416}}1
+    {З}{{\char"0417}}1
+    {И}{{\char"0418}}1
+    {Й}{{\char"0419}}1
+    {К}{{\char"041A}}1
+    {Л}{{\char"041B}}1
+    {М}{{\char"041C}}1
+    {Н}{{\char"041D}}1
+    {О}{{\char"041E}}1
+    {П}{{\char"041F}}1
+    {Р}{{\char"0420}}1
+    {С}{{\char"0421}}1
+    {Т}{{\char"0422}}1
+    {У}{{\char"0423}}1
+    {Ф}{{\char"0424}}1
+    {Х}{{\char"0425}}1
+    {Ц}{{\char"0426}}1
+    {Ч}{{\char"0427}}1
+    {Ш}{{\char"0428}}1
+    {Щ}{{\char"0429}}1
+    {Ъ}{{\char"042A}}1
+    {Ы}{{\char"042B}}1
+    {Ь}{{\char"042C}}1
+    {Э}{{\char"042D}}1
+    {Ю}{{\char"042E}}1
+    {Я}{{\char"042F}}1
+    {а}{{\char"0430}}1
+    {б}{{\char"0431}}1
+    {в}{{\char"0432}}1
+    {г}{{\char"0433}}1
+    {д}{{\char"0434}}1
+    {е}{{\char"0435}}1
+    {ж}{{\char"0436}}1
+    {з}{{\char"0437}}1
+    {и}{{\char"0438}}1
+    {й}{{\char"0439}}1
+    {к}{{\char"043A}}1
+    {л}{{\char"043B}}1
+    {м}{{\char"043C}}1
+    {н}{{\char"043D}}1
+    {о}{{\char"043E}}1
+    {п}{{\char"043F}}1
+    {р}{{\char"0440}}1
+    {с}{{\char"0441}}1
+    {т}{{\char"0442}}1
+    {у}{{\char"0443}}1
+    {ф}{{\char"0444}}1
+    {х}{{\char"0445}}1
+    {ц}{{\char"0446}}1
+    {ч}{{\char"0447}}1
+    {ш}{{\char"0448}}1
+    {щ}{{\char"0449}}1
+    {ъ}{{\char"044A}}1
+    {ы}{{\char"044B}}1
+    {ь}{{\char"044C}}1
+    {э}{{\char"044D}}1
+    {ю}{{\char"044E}}1
+    {я}{{\char"044F}}1
+    {Ё}{{\char"0401}}1
+    {ё}{{\char"0451}}1
+}
+\else
+% Кириллица для pdflatex: https://tex.stackexchange.com/a/103712
 \lstset{extendedchars=true,keepspaces=true,literate={Ö}{{\"O}}1
     {Ä}{{\"A}}1
     {Ü}{{\"U}}1
@@ -1198,17 +1280,18 @@
     {Є}{{\selectfont\char153}}1
     {Ґ}{{\selectfont\char128}}1
 }
+\fi
 
 % Ширина текста минус ширина надписи 999
 \newlength{\twless}
 \newlength{\lmarg}
-\setlength{\lmarg}{\widthof{999}}   % ширина надписи 999
+\setlength{\lmarg}{\widthof{\fontsize{14bp}{\f@baselineskip}\selectfont\ttfamily999}} % место для трёх моноширинных цифр
 \setlength{\twless}{\textwidth-\lmarg}
 
 \lstset{ %
 %    language=R,                     %  Язык указать здесь, если во всех листингах преимущественно один язык, в результате часть настроек может пойти только для этого языка
     numbers=left,                   % where to put the line-numbers
-    numberstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\rmfamily\color{Gray},  % the style that is used for the line-numbers
+    numberstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\ttfamily\color{Gray},  % the style that is used for the line-numbers
     firstnumber=1,                  % в этой и следующей строках задаётся поведение нумерации 5, 10, 15...
     stepnumber=5,                   % the step between two line-numbers. If it's 1, each line will be numbered
     numbersep=5pt,                  % how far the line-numbers are from the code
@@ -1224,7 +1307,7 @@
     breakatwhitespace=false,        % sets if automatic breaks should only happen at whitespace
 %    title=\lstname,                 % show the filename of files included with \lstinputlisting;
     % also try caption instead of title
-    basicstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\rmfamily,% the size of the fonts that are used for the code
+    basicstyle=\fontsize{14bp}{\f@baselineskip}\selectfont\ttfamily,% моноширинный шрифт с кириллицей, выбранный в разделе шрифтов
 %    keywordstyle=\color{blue},      % keyword style
     commentstyle=\color{ForestGreen}\emph,% comment style
     stringstyle=\color{Mahogany},   % string literal style
@@ -1249,10 +1332,10 @@
 \newfloat[chapter]{ListingEnv}{lol}{Листинг}
 
 \renewcommand{\lstlistingname}{Листинг}
-% Название листинга: «Листинг 4.1 – Название» (тире, как у рисунков и таблиц, а не
+% Название листинга: <<Листинг 4.1 -- Название>> (тире, как у рисунков и таблиц, а не
 % двоеточие), слева. Перед листингом резервируется место, чтобы название не оторвалось
-% от кода на предыдущую страницу (\needspace --- команда memoir: «если до конца страницы
-% меньше указанного места, начать новую страницу»).
+% от кода на предыдущую страницу (\needspace --- команда memoir: <<если до конца страницы
+% меньше указанного места, начать новую страницу>>).
 \captionsetup[lstlisting]{labelsep=figsep,justification=justified,singlelinecheck=false}
 \BeforeBeginEnvironment{lstlisting}{\needspace{8\baselineskip}}
 
@@ -1265,7 +1348,7 @@
     \let\ftype@lstlisting\ftype@ListingEnv % give the floats the same precedence
 }
 
-% значок С++ — используйте команду \cpp
+% значок С++ -- используйте команду \cpp
 \newcommand{\cpp}{%
     C\nolinebreak\hspace{-.05em}%
     \raisebox{.2ex}{+}\nolinebreak\hspace{-.10em}%
@@ -1344,13 +1427,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%% Доступ к справочнику документов (см. sys/dept.def) %%%
-% \DocInfo{tz}{name} --- «Техническое задание»; поля: abbr, name, caps,
+% \DocInfo{tz}{name} --- <<Техническое задание>>; поля: abbr, name, caps,
 % suffix, sa, inpz, inrd, lu, dir.
-% \csuse{имя} --- команда etoolbox: подставляет макрос с именем «имя»
+% \csuse{имя} --- команда etoolbox: подставляет макрос с именем <<имя>>
 \newcommand{\DocInfo}[2]{\csuse{doc@#1@#2}}
 
-% Код документа: общий код работы + суффикс документа (ВКРБ–09.03.04–10.19-04–19-91)
-\newcommand{\DocCode}[1]{\workCode–\DocInfo{#1}{suffix}}
+% Код документа: общий код работы + суффикс документа (ВКРБ--09.03.04--10.19-04--19-91)
+\newcommand{\DocCode}[1]{\workCode\textendash{}\DocInfo{#1}{suffix}}
 
 %%% Вид работы, направление и код работы, собираемые из полей settings.tex %%%
 % Код вида (ВКРБ / МД) и падежные формы берутся из таблицы видов (sys/dept.def);
@@ -1361,8 +1444,8 @@
 \newcommand{\workKindCode}{\csuse{wk@\workKind @code}}
 \newcommand{\workTypeDat}{\ifdefined\workTypeDatOverride\workTypeDatOverride\else\csuse{wk@\workKind @dat}\fi}
 \newcommand{\workTypeAcc}{\ifdefined\workTypeAccOverride\workTypeAccOverride\else\csuse{wk@\workKind @acc}\fi}
-% Код работы: ВКРБ–09.03.04–10.19–05–26 (вид–направление–кафедра–номер студента–год)
-\newcommand{\workCode}{\workKindCode–\directionCode–\departmentCode–\studentNumber–\workYear}
+% Код работы: ВКРБ--09.03.04--10.19--05--26 (вид--направление--кафедра--номер студента--год)
+\newcommand{\workCode}{\workKindCode\textendash{}\directionCode\textendash{}\departmentCode\textendash{}\studentNumber\textendash{}\workYear}
 
 % Приказ одной строкой: № 346-ст от 11 марта 2020 года
 \newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
@@ -1374,7 +1457,7 @@
 \newcommand{\DocRoot}{pz}
 \newcommand{\CurrentDoc}{pz}
 \newcommand{\DocSetRoot}[1]{%
-  \csdef{doc@isroot@#1}{}% отметка «этот документ --- главный» (для \DocLetter)
+  \csdef{doc@isroot@#1}{}% отметка <<этот документ --- главный>> (для \DocLetter)
   \renewcommand{\DocRoot}{#1}%
   \renewcommand{\CurrentDoc}{#1}%
 }
@@ -1406,7 +1489,7 @@
 % \ifnumequal{\value{счётчик}}{число} --- сравнение значения счётчика (etoolbox).
 % \getpagerefnumber (пакет refcount) --- номер страницы метки как число.
 % \KitLUSub{id} даёт 1, если лист утверждения надо вычесть, иначе 0. Условия здесь
-% «классические» (\ifnum, \ifx), потому что \number\numexpr раскрывает всё внутри себя,
+% <<классические>> (\ifnum, \ifx), потому что \number\numexpr раскрывает всё внутри себя,
 % а условия etoolbox с фигурными скобками для этого не годятся.
 \def\kit@yes{yes}
 \newcommand{\KitLUSub}[1]{%
@@ -1420,7 +1503,7 @@
 }
 % \DocFinish пишет метку конца прямо в .aux, а не через \label: \label, поставленная
 % на пустой последней странице (после \include или \clearpage), терялась, и в
-% «Листов» получался 0. После \clearpage счётчик page указывает на следующую
+% <<Листов>> получался 0. После \clearpage счётчик page указывает на следующую
 % страницу, поэтому последняя страница документа --- page-1. Так же метка работает,
 % когда документ вложен в другой (приложение в ПЗ), где за ним идёт ещё текст.
 \newcommand{\KitWriteCount}[2]{%
@@ -1456,7 +1539,7 @@
   \let\KitOriginalRefstepcounter\refstepcounter
   \let\refstepcounter\KitCountedRefstepcounter}
 \newcommand{\DocCount}[2]{\ifcsname doc@#1@n#2\endcsname\csuse{doc@#1@n#2}\else0\fi}
-% Единственный рисунок или таблица основной части нумеруется просто «1»
+% Единственный рисунок или таблица основной части нумеруется просто <<1>>
 % (методичка, стр. 48, 51). В приложениях \dappendix задаёт свой префикс.
 \AtBeginDocument{%
   \let\KitSectionFigure\thefigure
@@ -1466,7 +1549,7 @@
   \renewcommand{\thetable}{%
     \ifnum\DocCount{\CurrentDoc}{tab}=1\relax\arabic{table}\else\KitSectionTable\fi}%
 }
-% Строка «страниц --- N, рисунков --- M, ...» для аннотации (нулевые пункты не выводятся)
+% Строка <<страниц --- N, рисунков --- M, ...>> для аннотации (нулевые пункты не выводятся)
 \newcommand{\KitStatItem}[3]{\ifnum\DocCount{#1}{#2}>0 , #3~--~\DocCount{#1}{#2}\fi}
 \newcommand{\DocStats}[1]{%
   страниц~--~\KitStatsSheets{#1}%
@@ -1490,18 +1573,18 @@
 }
 
 %%% Выводы в конце раздела ПЗ (методичка: в разделах 2--4) %%%
-% Печатает заголовок «Выводы» без номера и вносит его в содержание.
+% Печатает заголовок <<Выводы>> без номера и вносит его в содержание.
 \newcommand{\Conclusions}{\section*{Выводы}\addcontentsline{toc}{section}{Выводы}}
 
 %%% Команды для текста документа %%%
 % В начале документа (сразу после \begin{document}):
 %   \MakeTitle     --- титульные листы этого документа (для ТЗ и лист утверждения);
 %   \MakeContents  --- оглавление на отдельной странице (после аннотации).
-% Конец документа (метка для подсчёта «Листов» и числа рисунков, таблиц)
+% Конец документа (метка для подсчёта <<Листов>> и числа рисунков, таблиц)
 % ставится сам, вручную ничего писать не нужно.
-% \DocTitle сравнивает свой аргумент со строкой «pz» (\ifstrequal), а \ifstrequal не
-% раскрывает команды: из-за этого \DocRoot никогда не равнялся «pz», и обложка с заданием
-% не печатались. \edef раскрывает \DocRoot в обычный текст («pz») заранее, \expandafter
+% \DocTitle сравнивает свой аргумент со строкой <<pz>> (\ifstrequal), а \ifstrequal не
+% раскрывает команды: из-за этого \DocRoot никогда не равнялся <<pz>>, и обложка с заданием
+% не печатались. \edef раскрывает \DocRoot в обычный текст (<<pz>>) заранее, \expandafter
 % передаёт в \DocTitle уже готовое значение.
 \newcommand{\MakeTitle}{%
   \edef\vkr@titleroot{\DocRoot}%
@@ -1510,7 +1593,7 @@
 \AtEndDocument{\DocFinish{\DocRoot}}
 
 %%% Собственные приложения документа: \dappendix{Название} %%%
-% В ТЗ, ТП, РСП есть свои приложения (в образце ТЗ --- «Приложение Б.1», «Б.2», ...).
+% В ТЗ, ТП, РСП есть свои приложения (в образце ТЗ --- <<Приложение Б.1>>, <<Б.2>>, ...).
 % Здесь Б --- буква документа в комплекте (\DocLetter), 1 --- номер приложения.
 % Рисунки, таблицы и формулы внутри нумеруются с этим префиксом: Рисунок Б.1.1,
 % Таблица Б.1.2. Счётчики рисунков, таблиц и формул в начале приложения обнуляются.
@@ -1526,7 +1609,7 @@
   \renewcommand{\thetable}{\thedapp.\arabic{table}}%
   \renewcommand{\theequation}{\thedapp.\arabic{equation}}%
   \addcontentsline{toc}{chapter}{Приложение~\thedapp\ -- #1}%
-  % «Приложение Б.1» --- справа вверху, название --- отдельной строкой по центру
+  % <<Приложение Б.1>> --- справа вверху, название --- отдельной строкой по центру
   % (методичка, стр. 59, п. 24)
   {\basegostsectionfont\raggedleft Приложение~\thedapp\par}%
   \nobreak\vskip\vkrIntvl
@@ -1537,7 +1620,7 @@
 
 %%% Приложения ПЗ по списку \PZAppendices: \PZAppendixList %%%
 % Для каждого элемента списка (antiplagiat, tz, rsp, ...) \PZAppendixPage{имя}
-% печатает лист-разделитель «Приложение А» + название (по центру, как в образце
+% печатает лист-разделитель <<Приложение А>> + название (по центру, как в образце
 % ВКР кафедры) и вносит его в содержание. Тексты ТЗ и РСП в ПЗ не вставляются:
 % это отдельные документы (tz.tex, rsp.tex), в ПЗ для них только разделитель.
 % У antiplagiat после разделителя вставляется PDF справки (если \antiplagiatPDF = true).
@@ -1564,9 +1647,9 @@
   \clearpage
   \ifstrequal{#1}{antiplagiat}{\KitInsertAntiplagiat}{}%
 }
-% Вставка PDF справки. \IfFileExists --- «есть ли такой файл». \includepdf (pdfpages)
+% Вставка PDF справки. \IfFileExists --- <<есть ли такой файл>>. \includepdf (pdfpages)
 % вставляет страницы PDF как страницы документа (счётчик страниц увеличивается, поэтому
-% они входят в «Листов»). scale=0.85 уменьшает страницу справки, чтобы колонтитул
+% они входят в <<Листов>>). scale=0.85 уменьшает страницу справки, чтобы колонтитул
 % (код документа сверху, номер снизу) не налезал на её текст; pages=- --- все страницы.
 \newcommand{\KitInsertAntiplagiat}{%
   \ifdefstring{\antiplagiatPDF}{true}{%
@@ -1587,11 +1670,11 @@
 
 %%%% ===== КОМАНДЫ ДЛЯ ТЕКСТА (примеры использования --- в pz.tex) ===== %%%%
 
-%%% «где» после формулы (методичка, п. 16) %%%
-% Окружение where: первая строка начинается со слова «где» (без двоеточия), значение
+%%% <<где>> после формулы (методичка, п. 16) %%%
+% Окружение where: первая строка начинается со слова <<где>> (без двоеточия), значение
 % каждого символа --- с новой строки. Пункты пишутся командой \item (в окружении она
-% переопределена: первый \item печатает «где», остальные начинают новую строку).
-% \newif создаёт переключатель «да/нет»; \renewcommand{\item} меняет \item только
+% переопределена: первый \item печатает <<где>>, остальные начинают новую строку).
+% \newif создаёт переключатель <<да/нет>>; \renewcommand{\item} меняет \item только
 % внутри окружения (изменение действует до его конца).
 \newif\ifvkr@wherefirst
 \newenvironment{where}
@@ -1603,7 +1686,7 @@
 %%% Подрисуночный текст (методичка, п. 14) %%%
 % \figtext{пояснение} --- пояснительные данные под рисунком шрифтом 12 пт, по ширине,
 % без абзацного отступа. Ставится ПЕРЕД \caption (название идёт после пояснений).
-% minipage --- «вставка-абзац» заданной ширины: внутри неё центрирование \centering
+% minipage --- <<вставка-абзац>> заданной ширины: внутри неё центрирование \centering
 % из окружения figure не действует, и текст выравнивается по ширине.
 \newcommand{\figtext}[1]{%
   \par\smallskip
@@ -1611,7 +1694,7 @@
     \SingleSpacing\fontsize{12bp}{14pt}\selectfont\setlength{\parindent}{0pt}\noindent #1%
   \end{minipage}\par\smallskip}
 
-%%% Рисунок на нескольких листах: «Лист 1», «Лист 2» (методичка, п. 14, рис. 4) %%%
+%%% Рисунок на нескольких листах: <<Лист 1>>, <<Лист 2>> (методичка, п. 14, рис. 4) %%%
 % Каждая часть --- отдельное окружение figure. В первой части обычный \caption, в
 % остальных перед \caption стоит \figcontinued (тот же номер рисунка), после \caption
 % каждой части --- \figsheet{номер листа}. \ContinuedFloat --- команда пакета caption:
@@ -1622,12 +1705,12 @@
 \newcommand{\figcontinued}{\ContinuedFloat\KitDrop{fig}}
 \newcommand{\figsheet}[1]{\par\vskip\vkrIntvl{\centering Лист~#1\par}}
 
-%%% Длинная таблица с «Продолжение таблицы» (методичка, п. 15) %%%
+%%% Длинная таблица с <<Продолжение таблицы>> (методичка, п. 15) %%%
 % longtable переносит таблицу на следующую страницу. \LongTableHead{название}{число
 % столбцов}{строка заголовка} печатает название над таблицей и заголовок столбцов, а
-% на следующих страницах --- «Продолжение таблицы N» и заголовок столбцов. Название
+% на следующих страницах --- <<Продолжение таблицы N>> и заголовок столбцов. Название
 % может содержать \label{...}. \endfirsthead и \endhead --- команды longtable:
-% «шапка первой страницы» и «шапка остальных страниц».
+% <<шапка первой страницы>> и <<шапка остальных страниц>>.
 \newcommand{\LongTableHead}[3]{%
   \caption{#1}\\
   \hline #3 \\ \hline
@@ -1685,7 +1768,7 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 
 %%% Преобразование полей bib-файла перед обработкой biblatex %%%
 % (записи, скопированные из Google Scholar, eLibrary и т. п., часто имеют поля
-% в «чужом» формате; здесь они приводятся к тому, что понимает biblatex)
+% в <<чужом>> формате; здесь они приводятся к тому, что понимает biblatex)
 \DeclareSourcemap{
     \maps{
         \map{% значение language переносим в langid, которым пользуется biblatex
@@ -1710,7 +1793,7 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
             \step[fieldset=booktitle, origfieldval]
             \step[fieldset=shortbooktitle, null]
         }
-        \map{% medium = «Электронный ресурс» -> media = eresource
+        \map{% medium = <<Электронный ресурс>> -> media = eresource
             \step[fieldsource=medium,
             match=\regexp{Электронный\s+ресурс},
             final]
@@ -1746,7 +1829,7 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 % [Текст] --- так в списке у всех источников указан тип, как требует ГОСТ.
 \DeclareSourcemap{
     \maps{%
-        \map{% у электронных ресурсов (@online) без поля medium/media --- «[Электронный ресурс]»
+        \map{% у электронных ресурсов (@online) без поля medium/media --- <<[Электронный ресурс]>>
             \pertype{online}
             \step[fieldset=media, fieldvalue=eresource]
         }
@@ -1758,9 +1841,9 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 
 %%% Типографика списка литературы %%%
 % Разделитель блоков записи: точка и тире (ГОСТ 7.0.5)
-\renewcommand*{\newblockpunct}{\addperiod\addnbspace--\space\bibsentence}   % «--» даёт одно тире «–» (\cyrdash давал два подряд)
+\renewcommand*{\newblockpunct}{\addperiod\addnbspace--\space\bibsentence}   % Двойной дефис печатает en dash; \cyrdash давал два тире подряд.
 % Сведения об электронной форме и дате обращения --- по ГОСТ Р 7.0.100 на русском
-% независимо от языка записи (иначе у langid=english печаталось «visited on», «[Text]»,
+% независимо от языка записи (иначе у langid=english печаталось <<visited on>>, <<[Text]>>,
 % дата 09/15/2026). Английский язык в biblatex-gost представлен тремя вариантами.
 \newcommand*{\vkr@defstr}[1]{%
   \DefineBibliographyStrings{#1}{%
@@ -1770,7 +1853,7 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 \vkr@defstr{english}
 \vkr@defstr{american}
 \vkr@defstr{british}
-% «(дата обращения: ДД.ММ.ГГГГ)» у всех записей (по умолчанию --- без двоеточия, а у русских --- «дата обр.»)
+% <<(дата обращения: ДД.ММ.ГГГГ)>> у всех записей (по умолчанию --- без двоеточия, а у русских --- <<дата обр.>>)
 \DefineBibliographyStrings{russian}{urlseen = {дата обращения}}
 \DeclareFieldFormat{urldate}{\mkbibparens{\bibstring{urlseen}\addcolon\space#1}}
 \DefineBibliographyStrings{english}{%
@@ -1790,7 +1873,7 @@ isbn=false,% не показывать ISBN, ISSN, ISRN
 \setcounter{biburlucpenalty}{100}
 \setcounter{biburllcpenalty}{100}
 \Urlmuskip=0mu plus 1mu
-% Диапазоны страниц и дат --- через одно тире «--» (даёт «–»; \cyrdash давал два подряд), почти без разрывов строки
+% Диапазоны страниц и дат: двойной дефис печатает en dash; разрыв строки ограничен.
 \DefineBibliographyExtras{russian}{%
   \protected\def\bibrangedash{%
     --\penalty\value{abbrvpenalty}}%
