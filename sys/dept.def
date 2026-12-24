@@ -20,6 +20,11 @@
 \providecommand{\headPost}{И. о. зав. кафедрой}
 
 %%% Нормоконтролёр по умолчанию (студент может указать своего в settings.tex) %%%
+% Совместимость со старыми settings.tex: новые поля даты имеют безопасные значения.
+\providecommand{\documentYear}{\the\year}
+\providecommand{\agreementDay}{}
+\providecommand{\agreementMonth}{}
+\providecommand{\agreementYear}{\documentYear}
 \providecommand{\normControllerFio}{Кузнецова Агнесса Сергеевна}
 \providecommand{\normControllerFioShort}{А.\,С.~Кузнецова}
 \providecommand{\normControllerRegalia}{}

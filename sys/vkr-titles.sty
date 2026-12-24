@@ -139,16 +139,31 @@
 }
 
 %%% Даты на бланках (берутся из settings.tex) %%%
-% Если поле пустое ({}), вместо него рисуется прочерк: дату поставят от руки.
+% Только внутри даты старый \fixme означает незаполненное поле. Значения данных
+% и содержательные \fixme в тексте документов при этом не переопределяются.
+\newcommand{\TitleDateValue}[1]{\begingroup\let\fixme\@gobble #1\endgroup}
+% #1 --- ширина пустой линии; #2 --- значение дня или месяца.
+% Поля проверяются независимо: заполненный месяц сохраняется и при пустом дне.
+\newcommand{\TitleDateField}[2]{%
+  \begingroup
+  \let\fixme\@gobble
+  \protected@edef\titledatetmp{#2}%
+  \expandafter\ifblank\expandafter{\titledatetmp}%
+    {\makebox[#1]{\hrulefill}}{#2}%
+  \endgroup
+}
 % #1 --- число, #2 --- месяц словом, #3 --- год.
-% \protected@edef раскрывает макрос данных, чтобы проверить, пуст ли он
-% (\fixme-заглушка не пуста, пустое поле {} --- пусто); \ifdefempty --- команда etoolbox.
-% (в файлах .sty символ @ уже разрешён в именах команд, \makeatletter не нужен)
 \newcommand{\TitleDate}[3]{%
-  \protected@edef\titledatetmp{#1}%
-  \ifdefempty{\titledatetmp}%
-    {<<\makebox[1.2cm]{\hrulefill}>>\ \makebox[2.5cm]{\hrulefill}\ #3~г.}%
-    {<<#1>> #2\ #3~г.}%
+  <<\TitleDateField{1.2cm}{#1}>>\ \TitleDateField{2.5cm}{#2}\ #3~г.%
+}
+% Срок представления: заполненная дата сохраняется, пустая имеет формат __.__.ГГГГ.
+\newcommand{\TitleDeadlineDate}{%
+  \begingroup\let\fixme\@gobble
+  \protected@edef\titledatetmp{\deadlineDate}%
+  \expandafter\ifblank\expandafter{\titledatetmp}%
+    {\makebox[0.65cm]{\hrulefill}.\makebox[0.65cm]{\hrulefill}.\documentYear}%
+    {\deadlineDate}%
+  \endgroup
 }
 \newcommand{\TitleApprovalDate}{\TitleDate{\approvalDay}{\approvalMonth}{\approvalYear}}
 \newcommand{\TitleSignDate}{\TitleDate{\signDay}{\signMonth}{\signYear}}
@@ -195,7 +210,7 @@
   \rule{0.98\linewidth}{0.4pt}\\[-0.6ex]
   {\scriptsize (должность главного специалиста предприятия)}\\[0.5ex]
   \TitleField{3cm}{подпись}{}\hspace{0.3cm}\TitleField{4.4cm}{инициалы, фамилия}{}\\[0.3ex]
-  \TitleDate{}{}{20\makebox[0.8cm]{\hrulefill}}
+  \TitleDate{\agreementDay}{\agreementMonth}{\agreementYear}
   \end{center}
   \end{minipage}%
 }
@@ -248,8 +263,8 @@
 }
 
 % Низ титульного листа: город и год (на обложке ПЗ без запятой)
-\newcommand{\TitleCityYear}{\begin{center}\cityName,~\the\year~г.\end{center}}
-\newcommand{\TitleCityYearCover}{\begin{center}\cityName~\the\year~г.\end{center}}
+\newcommand{\TitleCityYear}{\begin{center}\cityName,~\documentYear~г.\end{center}}
+\newcommand{\TitleCityYearCover}{\begin{center}\cityName~\documentYear~г.\end{center}}
 
 %%% Титульный лист документа комплекта: ТЗ, ТП, РД, РО, РСП (#1 --- id документа) %%%
 \newcommand{\TitleStandard}[1]{%
@@ -368,11 +383,11 @@
   \TitleLongLine{Тема}{\workTitle}
   \medskip
   \noindent Утверждена приказом по университету от
-  <<\underline{\makebox[0.5cm]{\orderDay}}>>
-  \underline{\makebox[1.8cm]{\orderMonth}}
+  <<\underline{\makebox[0.5cm]{\TitleDateValue{\orderDay}}}>>
+  \underline{\makebox[1.8cm]{\TitleDateValue{\orderMonth}}}
   \underline{\makebox[1.2cm]{\orderYear}}~г.
   №\underline{\makebox[2cm]{\orderNumber}}\par
-  \noindent Срок представления готовой работы (проекта)~\TitleField{4cm}{дата, подпись студента}{\deadlineDate}\par
+  \noindent Срок представления готовой работы (проекта)~\TitleField{4cm}{дата, подпись студента}{\TitleDeadlineDate}\par
   \medskip
   \noindent Исходные данные для выполнения работы (проекта)\par
   \TitleLongLine{}{Задание, выданное научным руководителем кафедры <<ПОАС>>}  % постоянный текст формы
