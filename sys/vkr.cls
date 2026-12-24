@@ -1445,7 +1445,17 @@
 \newcommand{\workTypeDat}{\ifdefined\workTypeDatOverride\workTypeDatOverride\else\csuse{wk@\workKind @dat}\fi}
 \newcommand{\workTypeAcc}{\ifdefined\workTypeAccOverride\workTypeAccOverride\else\csuse{wk@\workKind @acc}\fi}
 % Код работы: ВКРБ--09.03.04--10.19--05--26 (вид--направление--кафедра--номер студента--год)
-\newcommand{\workCode}{\workKindCode\textendash{}\directionCode\textendash{}\departmentCode\textendash{}\studentNumber\textendash{}\workYear}
+% Незаполненные номер и год обозначения оставляют место без демонстрационных цифр.
+% Старый \fixme в этих двух полях также означает отсутствие значения; остальные
+% заглушки не меняются. Заполненное значение (в том числе команда сервера) печатается.
+\newcommand{\vkr@CodeField}[1]{%
+  \begingroup\let\fixme\@gobble
+  \protected@edef\vkr@codevalue{#1}%
+  \expandafter\ifblank\expandafter{\vkr@codevalue}%
+    {\makebox[1cm]{}}{#1}%
+  \endgroup
+}
+\newcommand{\workCode}{\workKindCode\textendash{}\directionCode\textendash{}\departmentCode\textendash{}\vkr@CodeField{\studentNumber}\textendash{}\vkr@CodeField{\workYear}}
 
 % Приказ одной строкой: № 346-ст от 11 марта 2020 года
 \newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
