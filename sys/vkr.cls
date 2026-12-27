@@ -1034,8 +1034,27 @@
   \setlength{\abovedisplayshortskip}{\vkrIntvl}\setlength{\belowdisplayshortskip}{\vkrIntvl}%
 }
 \newif\ifvkr@ah
+\newif\ifvkr@leadparagraph
 \pretocmd{\@afterheading}{\global\vkr@ahtrue}{}{\PackageWarning{vkr}{не удалось подправить \string\@afterheading}}
-\AddToHook{para/begin}{\global\vkr@ahfalse}
+\AddToHook{para/begin}{%
+  % Помним, был ли этот абзац первым после заголовка. Признак нужен и после
+  % конца короткой вводной строки, когда следом начинается список.
+  \ifvkr@ah\global\vkr@leadparagraphtrue\else\global\vkr@leadparagraphfalse\fi
+  \global\vkr@ahfalse}
+% В ТЗ не отрываем список от первого абзаца после заголовка. Меняем только
+% штраф разрыва перед списком, локально внутри окружения; интервалы и размеры
+% не меняются. Сам список может переноситься после начала первого пункта.
+% В сочетании со штатным \@afterheading это удерживает цепочку заголовков,
+% вводную строку и начало списка вместе, без фиксированного запаса высоты.
+\newcommand{\vkr@keepleadlist}{%
+  \ifdefstring{\vkr@doc}{tz}{%
+    \ifvkr@ah\@beginparpenalty\@M
+    \else\ifvkr@leadparagraph\@beginparpenalty\@M\fi\fi
+  }{}%
+}
+\AtBeginEnvironment{itemize}{\vkr@keepleadlist}
+\AtBeginEnvironment{enumerate}{\vkr@keepleadlist}
+\AtBeginEnvironment{description}{\vkr@keepleadlist}
 %%% Чистовик: всё чёрное (\finalMode = true) %%%
 % В итоговой работе цвет не допускается (методичка, приложение А, п. 8). Цвета ссылок
 % и листингов переопределяются на чёрный в начале документа, когда настройки уже
