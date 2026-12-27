@@ -1056,12 +1056,36 @@
 \pretocmd{\section}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\section}}
 \pretocmd{\subsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsection}}
 \pretocmd{\subsubsection}{\vkrHeadGap}{}{\PackageWarning{vkr}{не удалось подправить \string\subsubsection}}
-% Новая глава не начинается с новой страницы (методичка, приложение А, п. 10, стр. 45:
-% <<Каждая новая глава не начинается с новой страницы>>). \clearforchapter --- команда
-% memoir, которая перед \chapter ставит конец страницы; делаем её пустой.
-% Переключатель \chapterNewPage задан в sys/dept.def (false/true), решение принимаем
-% в начале документа, когда настройки уже прочитаны. \ifdefstring --- сравнение макроса со строкой.
-\AtBeginDocument{\ifdefstring{\chapterNewPage}{true}{}{\renewcommand{\clearforchapter}{}}}
+% В ТЗ обычные разделы могут продолжаться на той же странице (уточнение
+% нормоконтролёра). Звёздочные главы, в том числе аннотация и содержание,
+% сохраняют прежние разрывы. Не группируем вызов: memoir должен сохранить
+% \@afterheading, запрещающий отрыв заголовка от первых строк абзаца.
+% Два необязательных аргумента \chapter memoir также сохраняются.
+\NewDocumentCommand{\vkr@tzchapter}{s o o m}{%
+  \IfBooleanTF{#1}{%
+    \IfNoValueTF{#2}{\vkr@pagechapter*{#4}}{\vkr@pagechapter*[#2]{#4}}%
+  }{%
+    \let\vkr@savedclearforchapter\clearforchapter
+    \renewcommand{\clearforchapter}{\par\addpenalty{-300}}%
+    % Якорь создаётся в строке заголовка, а не до возможного переноса страницы.
+    % \phantomsection не меняет номер раздела, но обновляет цель \label и содержания.
+    \let\vkr@savedprintchaptertitle\printchaptertitle
+    \renewcommand{\printchaptertitle}[1]{%
+      \leavevmode\phantomsection\vkr@savedprintchaptertitle{##1}}%
+    \IfNoValueTF{#2}{\vkr@pagechapter{#4}}{%
+      \IfNoValueTF{#3}{\vkr@pagechapter[#2]{#4}}{\vkr@pagechapter[#2][#3]{#4}}}%
+    \let\clearforchapter\vkr@savedclearforchapter
+    \let\printchaptertitle\vkr@savedprintchaptertitle
+  }%
+}
+\AtBeginDocument{%
+  \ifdefstring{\vkr@doc}{tz}{%
+    \NewCommandCopy{\vkr@pagechapter}{\chapter}%
+    \let\chapter\vkr@tzchapter
+    % Печатное оформление ссылок не скрывает содержательные \fixme.
+    \hypersetup{hidelinks}%
+  }{\ifdefstring{\chapterNewPage}{true}{}{\renewcommand{\clearforchapter}{}}}%
+}
 
 %%% Вертикальные интервалы глав (\chapter) в оглавлении как и у заголовков
 % раскомментировать следующие 2
@@ -1458,7 +1482,12 @@
 \newcommand{\workCode}{\workKindCode\textendash{}\directionCode\textendash{}\departmentCode\textendash{}\vkr@CodeField{\studentNumber}\textendash{}\vkr@CodeField{\workYear}}
 
 % Приказ одной строкой: № 346-ст от 11 марта 2020 года
-\newcommand{\workOrder}{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}
+\newcommand{\workOrder}{%
+  \ifdefstring{\vkr@doc}{tz}{%
+    №~\TitleDateField{1.6cm}{\orderNumber}\ от
+    <<\TitleDateField{1cm}{\orderDay}>>\ \TitleDateField{2.5cm}{\orderMonth}\ \orderYear~года%
+  }{№~\orderNumber\ от \orderDay~\orderMonth~\orderYear~года}%
+}
 
 %%% Какой документ собирается %%%
 % \DocRoot --- главный документ сборки: pz, tz, rsp (для full.tex --- pz).
